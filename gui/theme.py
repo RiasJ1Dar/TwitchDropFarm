@@ -63,6 +63,25 @@ PRESETS: dict[str, dict[str, str]] = {
 }
 
 
+def contrast_ratio(first: str, second: str) -> float:
+    """Контраст sRGB за WCAG; тема вже перевірила формат #rrggbb."""
+    def luminance(colour: str) -> float:
+        channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+                  for c in channels]
+        return sum(c * weight for c, weight in zip(linear, (.2126, .7152, .0722), strict=True))
+
+    left, right = sorted((luminance(first), luminance(second)))
+    return (right + .05) / (left + .05)
+
+
+def readable_text(background: str, preferred: str = "#ffffff") -> str:
+    """Зберігає колір теми, якщо напис досягає контрасту 4.5:1."""
+    if contrast_ratio(background, preferred) >= 4.5:
+        return preferred
+    return max(("#ffffff", "#000000"), key=lambda colour: contrast_ratio(background, colour))
+
+
 def preset(name: str) -> dict[str, str]:
     """Кольори набору. Невідома назва — вбудована тема, без скарг у журнал:
     у файлі налаштувань може лежати що завгодно, і це не привід шуміти."""

@@ -507,6 +507,7 @@ class CommandType(Enum):
     PAUSE = auto()
     RESUME = auto()
     RELOAD = auto()
+    SCHEDULE_CHANGED = auto()
     # повний перезапуск процесу, на відміну від RELOAD (лише перечитати інвентар)
     REBOOT = auto()
     SWITCH = auto()

@@ -71,6 +71,7 @@ from core.identity import Identity
 from core.images import ImageCache
 from core.inventory import InventoryLoader
 from core.model import Campaign, Drop
+from core.schedule import FarmSchedule
 from core.seen import SeenCampaigns
 from core.selection import (
     SELECTION_LOOKAHEAD,
@@ -144,6 +145,8 @@ class Miner:
         self._stage_changed = asyncio.Event()
         self._quitting = asyncio.Event()
         self._paused = False
+        self._schedule_blocked = False
+        self._schedule_error = ""
         self.reboot_requested = False
 
         self.campaigns: list[Campaign] = []
@@ -215,7 +218,7 @@ class Miner:
 
     @property
     def paused(self) -> bool:
-        return self._paused
+        return self._paused or self._schedule_blocked
 
     @property
     def offline(self) -> bool:
@@ -235,9 +238,47 @@ class Miner:
 
     @property
     def watch_allowed(self) -> bool:
-        return not self._paused and self._stage not in (
+        return not self.paused and self._schedule_allows() and self._stage not in (
             Stage.LOAD_INVENTORY, Stage.QUIT, Stage.RESTART,
         )
+
+    def _schedule_allows(self, now: datetime | None = None) -> bool:
+        try:
+            schedule = FarmSchedule.from_config(self.settings.farm_schedule)
+            return schedule.allows(now or datetime.now(timezone.utc).astimezone())
+        except (ValueError, TypeError, AttributeError):
+            # Причину показує _sync_schedule; до того фарм уже має бути закритий.
+            return False
+
+    def _sync_schedule(self, now: datetime | None = None) -> None:
+        error = ""
+        try:
+            schedule = FarmSchedule.from_config(self.settings.farm_schedule)
+            allowed = schedule.allows(now or datetime.now(timezone.utc).astimezone())
+        except (ValueError, TypeError, AttributeError) as exc:
+            allowed, error = False, str(exc) or type(exc).__name__
+        blocked = not allowed
+        changed = self._schedule_blocked != blocked or error != self._schedule_error
+        self._schedule_blocked = blocked
+        if error and error != self._schedule_error:
+            log.error("Некоректний розклад фарму: %s", error)
+        self._schedule_error = error
+        if not changed or self._stage in (Stage.QUIT, Stage.RESTART):
+            return
+        if not allowed:
+            self.stop_watching()
+            self.events.status(t("schedule_invalid") if error else t("schedule_waiting"))
+            self.go(Stage.IDLE)
+        elif not self._paused:
+            self.go(Stage.LOAD_INVENTORY)
+
+    async def _schedule_loop(self) -> None:
+        # Монотонне очікування, але щоразу новий місцевий час: сон ПК,
+        # переведення годинника й перехід на літній час не зсувають розклад.
+        while not self._quitting.is_set():
+            self._sync_schedule()
+            if await sleep_unless(self._quitting, 1):
+                return
 
     # ================================================================ послуги
 
@@ -509,6 +550,8 @@ class Miner:
         )
 
     def watch(self, channel: Channel, *, announce: bool = True) -> None:
+        if not self.watch_allowed:
+            return
         self._follow_settings(channel)
         self.watch_session.activate(channel)
         self._stall_since = None
@@ -1105,7 +1148,15 @@ class Miner:
             self.go(Stage.IDLE)
         elif kind is CommandType.RESUME:
             self._paused = False
-            self.go(Stage.LOAD_INVENTORY)
+            self._sync_schedule()
+            if self._schedule_blocked:
+                self.events.status(t("schedule_invalid") if self._schedule_error
+                                   else t("schedule_waiting"))
+                self.go(Stage.IDLE)
+            else:
+                self.go(Stage.LOAD_INVENTORY)
+        elif kind is CommandType.SCHEDULE_CHANGED:
+            self._sync_schedule()
         elif kind is CommandType.RELOAD:
             self.inventory.invalidate()
             self.go(Stage.LOAD_INVENTORY)
@@ -1196,6 +1247,7 @@ class Miner:
         await self.topics.start()
 
         self.watch_session.start()
+        self._tasks.launch(self._schedule_loop())
 
         self._tasks.launch(self._check_updates())
 
@@ -1211,6 +1263,7 @@ class Miner:
 
         while True:
             self._drain_commands()
+            self._sync_schedule()
 
             if self._stage is Stage.QUIT:
                 self.events.status(t("status_stopping"))
@@ -1219,13 +1272,15 @@ class Miner:
             if self._stage is Stage.RESTART:
                 raise Restart()
 
+            if self.paused and self._stage is not Stage.IDLE:
+                self.go(Stage.IDLE)
             if self._stage is Stage.IDLE:
-                self.events.status(t("status_paused") if self._paused else t("status_waiting"))
+                key = ("status_paused" if self._paused else
+                       "schedule_invalid" if self._schedule_error else
+                       "schedule_waiting" if self._schedule_blocked else "status_waiting")
+                self.events.status(t(key))
                 self.stop_watching()
                 self._stage_changed.clear()
-            elif self._paused and self._stage in (Stage.LOAD_INVENTORY, Stage.PICK_CHANNEL):
-                self.go(Stage.IDLE)
-                continue
             elif self._stage is Stage.LOAD_INVENTORY:
                 await self.topics.start()
                 await self.load_inventory()

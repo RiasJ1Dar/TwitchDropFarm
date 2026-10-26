@@ -26,6 +26,7 @@ GROUPS = {
     "inventory": ["inventory_checks"],
     "channels": ["channel_checks"],
     "session": ["session_checks"],
+    "schedule": ["schedule_checks"],
     "client": ["client_checks"],
     "protocol": ["protocol_watch_checks", "stale_request_checks", "request_limit_checks"],
     "delivery": ["delivery_checks"],
@@ -49,6 +50,7 @@ GROUPS = {
         "image_cache_checks",
         "celebrate_checks",
         "theme_checks",
+        "contrast_checks",
     ],
     "events": ["routing_checks"],
 }

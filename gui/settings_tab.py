@@ -10,6 +10,7 @@ from core import autostart
 from core.config import MAX_IMAGE_SIZE, MIN_IMAGE_SIZE, documents_dir
 from core.config import FarmMode as PriorityMode
 from core.i18n import LANGS, NAMES, t
+from gui.schedule_panel import SchedulePanel
 from gui.theme import PRESETS
 
 if TYPE_CHECKING:
@@ -161,6 +162,8 @@ class SettingsTab:
                 border_color="line",
                 text_color="fg",
             ).pack(anchor="w", pady=3)
+
+        self.schedule_panel = SchedulePanel(gui, right)
 
         lang_box = gui._block(right, t("language"), top=PAD)
         self._lang_codes = ["auto", *LANGS]

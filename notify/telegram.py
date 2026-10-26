@@ -165,6 +165,20 @@ async def send_greeting(token: str, chat_id: int) -> str:
     return error
 
 
+async def known_chats(token: str, chat_ids: list[int]) -> tuple[list[tuple[int, str]], str]:
+    """Перевіряє збережені чати, не перериваючи getUpdates робочого бота."""
+    found = []
+    for chat_id in dict.fromkeys(chat_ids):
+        chat, error = await _probe(token, "getChat", chat_id=chat_id)
+        if error:
+            return [], error
+        if not isinstance(chat, dict) or chat.get("id") != chat_id:
+            return [], t("tg_token_garbage")
+        name = chat.get("username") or chat.get("title") or chat.get("first_name") or str(chat_id)
+        found.append((chat_id, name))
+    return found, ""
+
+
 
 
 def _file_bytes(path: Path) -> bytes:

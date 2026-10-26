@@ -30,6 +30,13 @@ class TelegramConfig(TypedDict):
     photo_version: str
 
 
+class ScheduleConfig(TypedDict):
+    enabled: bool
+    days: list[int]
+    start: str
+    end: str
+
+
 class ConfigShape(TypedDict):
     farm_mode: FarmMode
     priority: list[str]
@@ -67,6 +74,7 @@ class ConfigShape(TypedDict):
     telegram: TelegramConfig
     discord_webhook: str
     hint_links: bool
+    farm_schedule: ScheduleConfig
 
 
 DEFAULT_TELEGRAM: TelegramConfig = {
@@ -134,6 +142,8 @@ DEFAULTS: ConfigShape = {
     # ігор зі списку пріоритету чи спостереження — і все одно вимикається,
     # бо комусь ці нагадування ні до чого.
     "hint_links": True,
+    "farm_schedule": {"enabled": False, "days": list(range(7)),
+                      "start": "08:00", "end": "23:00"},
 }
 
 

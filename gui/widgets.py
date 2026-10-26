@@ -7,6 +7,8 @@ from typing import Any
 
 import customtkinter as ctk
 
+from gui.theme import readable_text
+
 PAD = 12
 
 
@@ -64,6 +66,8 @@ class WidgetsMixin:
 
     def _colour(self, key: str) -> str:
         """Ключ палітри → колір. Імена в `palette` і `cards` не перетинаються."""
+        if key == "on_accent":
+            return readable_text(self.palette["accent"])
         return self.palette.get(key) or self.cards[key]
 
     def _paint(self, widget: Any, **options: str) -> Any:
@@ -87,7 +91,7 @@ class WidgetsMixin:
     ) -> ctk.CTkButton:
         """Кнопка вкладки. Акцентна — та, яку натискають найчастіше."""
         p, c = self.palette, self.cards
-        return ctk.CTkButton(
+        return self._paint(ctk.CTkButton(
             parent,
             text=text,
             command=command,
@@ -97,10 +101,12 @@ class WidgetsMixin:
             font=("Segoe UI", 12, "bold" if accent else "normal"),
             fg_color=p["accent"] if accent else c["card"],
             hover_color=p["accent"] if accent else c["hover"],
-            text_color="#ffffff" if accent else p["fg"],
+            text_color=readable_text(p["accent"]) if accent else p["fg"],
             border_width=0 if accent else 1,
             border_color=c["line"],
-        )
+        ), fg_color="accent" if accent else "card",
+            hover_color="accent" if accent else "hover",
+            text_color="on_accent" if accent else "fg")
 
     def _switch(
         self,

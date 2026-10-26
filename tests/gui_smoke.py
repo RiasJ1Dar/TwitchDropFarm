@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -51,6 +52,7 @@ from core.toolbox import force_utf8_console
 from gui.app import GUI, SHOW
 from gui.settings_tab import SettingsTab
 from gui.theme import PRESETS
+from tests.gui_wizard_checks import schedule_panel_checks, wizard_checks
 
 ok = 0
 fail = 0
@@ -142,6 +144,8 @@ def run_smoke_tests() -> int:
             )
 
         print("\n[4] Відображення інвентаря (список і плитки)")
+        schedule_panel_checks(gui, check)
+        asyncio.run(wizard_checks(gui, check))
         now = datetime.now(timezone.utc)
         drop1 = DropSnapshot(
             id="d1",

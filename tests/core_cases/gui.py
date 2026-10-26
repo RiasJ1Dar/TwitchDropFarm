@@ -130,6 +130,23 @@ def window_checks() -> None:
     check("команда посеред вигрібання будить цикл", race._signal.is_set())
 
 
+def contrast_checks() -> None:
+    from gui.app import DARK, LIGHT
+    from gui.theme import PRESETS, contrast_ratio, readable_text
+
+    check("білий і чорний мають контраст 21:1",
+          contrast_ratio("#ffffff", "#000000") == 21)
+    check("однакові кольори мають контраст 1:1",
+          contrast_ratio("#9147ff", "#9147ff") == 1)
+    check("сірий напис на фіолетовому не приймається",
+          readable_text("#9147ff", "#999999") == "#ffffff")
+    for mode in (DARK, LIGHT):
+        for name, colours in PRESETS.items():
+            accent = colours.get("accent", mode["accent"])
+            check("читабельна акцентна кнопка: " + (name or "builtin"),
+                  contrast_ratio(accent, readable_text(accent)) >= 4.5)
+
+
 def telegram_setup_checks() -> None:
     """Розбір відповідей Bot API. Мережу підміняємо, решта — справжня.
 
