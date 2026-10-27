@@ -229,6 +229,7 @@ class WebPanel:
                     web.get("/", self._index),
                     web.get("/app.js", self._asset),
                     web.get("/style.css", self._asset),
+                    web.get("/download/android.apk", self._android_apk),
                     web.get("/api/meta", self._meta),
                     web.post("/api/pair", self._pair),
                     web.post("/api/logout", self._logout),
@@ -344,6 +345,18 @@ class WebPanel:
 
     async def _asset(self, request: web.Request) -> web.StreamResponse:
         return web.FileResponse(self._web_root() / request.path.lstrip("/"))
+
+    async def _android_apk(self, _request: web.Request) -> web.StreamResponse:
+        # APK не містить секретів; його можна встановити до сполучення з панеллю.
+        filename = f"TwitchDropFarm-Remote-{VERSION}.apk"
+        for folder in (APP_DIR / "android", APP_DIR / "dist" / "android"):
+            path = folder / filename
+            if path.is_file():
+                return web.FileResponse(path, headers={
+                    "Content-Type": "application/vnd.android.package-archive",
+                    "Content-Disposition": f'attachment; filename="{filename}"',
+                })
+        raise web.HTTPNotFound()
 
     @staticmethod
     def _web_root() -> Path:

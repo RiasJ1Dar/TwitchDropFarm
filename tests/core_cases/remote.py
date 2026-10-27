@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import time
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import aiohttp
 
+from core.config import VERSION
 from core.events import CommandType
 from core.web_panel import COOKIE, WebPanel
 from notify.remote_discovery import MARKER, RemoteDiscovery
@@ -40,6 +44,33 @@ def remote_checks() -> None:
 
                 response = await get("/api/state")
                 check("HTTP: стан без авторизації заборонено", response.status == 401)
+                with (
+                    TemporaryDirectory() as temporary,
+                    patch("core.web_panel.APP_DIR", Path(temporary)),
+                ):
+                    filename = f"TwitchDropFarm-Remote-{VERSION}.apk"
+                    folder = Path(temporary) / "android"
+                    folder.mkdir()
+                    apk = folder / filename
+                    apk.write_bytes(b"APK-without-secrets")
+                    response = await get("/download/android.apk")
+                    check("APK: завантаження до сполучення", response.status == 200
+                          and await response.read() == b"APK-without-secrets")
+                    check("APK: тип і назва пакета", response.content_type
+                          == "application/vnd.android.package-archive"
+                          and response.headers.get("Content-Disposition")
+                          == f'attachment; filename="{filename}"')
+                    response = await get("/download/settings.json")
+                    check("APK: довільні файли недоступні", response.status == 404)
+                    apk.unlink()
+                    response = await get("/download/android.apk")
+                    check("APK: відсутній пакет повертає 404", response.status == 404)
+                    source_folder = Path(temporary) / "dist" / "android"
+                    source_folder.mkdir(parents=True)
+                    (source_folder / filename).write_bytes(b"source-APK")
+                    response = await get("/download/android.apk")
+                    check("APK: шлях у вихідному дереві", response.status == 200
+                          and await response.read() == b"source-APK")
                 response = await get("/", headers={"Host": "evil.example"})
                 check("HTTP: DNS rebinding Host відхилено", response.status == 403)
                 response = await client.post(
