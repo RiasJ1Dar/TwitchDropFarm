@@ -192,7 +192,7 @@ class WebPanel:
         return self.tunnel.url
 
     def connection_info(self) -> tuple[str, str]:
-        return (self.public_url, self.code) if self.running else ("", "")
+        return (self.public_url, self.code) if self.running and self.public_url else ("", "")
 
     @staticmethod
     def validate_config(config: dict[str, Any]) -> None:
@@ -213,12 +213,12 @@ class WebPanel:
     async def start(self, *, port: int | None = None) -> None:
         async with self._lock:
             await self._stop()
+            self.error = ""
             config = self.client.settings.web_panel
             self.validate_config(dict(config))
             if not config["enabled"]:
                 return
             self.code = secrets.token_urlsafe(12)
-            self.error = ""
             app = web.Application(client_max_size=16 * 1024, middlewares=[self._guard])
             app.add_routes(
                 [
@@ -258,7 +258,13 @@ class WebPanel:
                     if host not in ("127.0.0.1", "localhost")
                 )
                 if config["internet"]:
-                    await self.tunnel.start(self.port)
+                    try:
+                        await self.tunnel.start(self.port)
+                    except Exception as exc:
+                        # Збій зовнішнього API не повинен забирати локальне керування.
+                        # QuickTunnel сам закриває невдалий дочірній процес.
+                        self.error = f"{type(exc).__name__}: {exc}"
+                        log.exception("HTTPS-тунель недоступний; локальна панель працює")
             except BaseException as exc:
                 self.error = f"{type(exc).__name__}: {exc}"
                 await self._stop()

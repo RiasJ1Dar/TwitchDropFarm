@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Link do panelu zdalnego",
   "tg_btn_tunnel": "🌐 Panel",
   "tg_tunnel_unavailable": "Panel internetowy niedostępny. Włącz panel WWW i tunel HTTPS na PC.",
-  "tg_tunnel_link": "Panel: {url}\nKod: <code>{code}</code>"
+  "tg_tunnel_link": "Panel: {url}\nKod: <code>{code}</code>",
+  "panel_tunnel_error": "Panel dostępny lokalnie. Tunel HTTPS niedostępny: {error}"
 }

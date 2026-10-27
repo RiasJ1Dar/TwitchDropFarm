@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Link do painel remoto",
   "tg_btn_tunnel": "🌐 Painel",
   "tg_tunnel_unavailable": "Painel indisponível na internet. Ative o painel web e o túnel HTTPS no PC.",
-  "tg_tunnel_link": "Painel: {url}\nCódigo: <code>{code}</code>"
+  "tg_tunnel_link": "Painel: {url}\nCódigo: <code>{code}</code>",
+  "panel_tunnel_error": "Painel disponível localmente. Túnel HTTPS indisponível: {error}"
 }

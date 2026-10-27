@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Lien du panneau distant",
   "tg_btn_tunnel": "🌐 Panneau",
   "tg_tunnel_unavailable": "Panneau indisponible sur internet. Activez le panneau web et le tunnel HTTPS sur le PC.",
-  "tg_tunnel_link": "Panneau : {url}\nCode : <code>{code}</code>"
+  "tg_tunnel_link": "Panneau : {url}\nCode : <code>{code}</code>",
+  "panel_tunnel_error": "Panneau disponible localement. Tunnel HTTPS indisponible : {error}"
 }

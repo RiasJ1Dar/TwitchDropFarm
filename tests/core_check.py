@@ -28,6 +28,7 @@ GROUPS = {
     "session": ["session_checks"],
     "schedule": ["schedule_checks"],
     "remote": ["remote_checks"],
+    "tunnel_failure": ["tunnel_failure_checks"],
     "idle": ["idle_checks"],
     "client": ["client_checks"],
     "protocol": ["protocol_watch_checks", "stale_request_checks", "request_limit_checks"],

@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Uzak panel bağlantısı",
   "tg_btn_tunnel": "🌐 Panel",
   "tg_tunnel_unavailable": "İnternet paneli kullanılamıyor. PC ayarlarında web panelini ve HTTPS tünelini açın.",
-  "tg_tunnel_link": "Panel: {url}\nKod: <code>{code}</code>"
+  "tg_tunnel_link": "Panel: {url}\nKod: <code>{code}</code>",
+  "panel_tunnel_error": "Panel yerel olarak kullanılabilir. HTTPS tüneli kullanılamıyor: {error}"
 }

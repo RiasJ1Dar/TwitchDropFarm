@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "远程面板链接",
   "tg_btn_tunnel": "🌐 面板",
   "tg_tunnel_unavailable": "互联网面板不可用，请在电脑设置中启用网页面板和HTTPS隧道。",
-  "tg_tunnel_link": "面板：{url}\n连接码：<code>{code}</code>"
+  "tg_tunnel_link": "面板：{url}\n连接码：<code>{code}</code>",
+  "panel_tunnel_error": "面板可在本机访问。HTTPS隧道不可用：{error}"
 }

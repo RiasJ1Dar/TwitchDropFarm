@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, cast
+from unittest.mock import AsyncMock, patch
 
 # Додаємо корінь проєкту до шляхів пошуку
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -125,6 +126,34 @@ def run_smoke_tests() -> int:
         gui.root.withdraw()
         gui.root.update()
         check("вікно GUI успішно створене", gui.root is not None)
+
+        async def tunnel_status_checks():
+            previous = dict(fake.settings.web_panel)
+            fake.settings.web_panel = {
+                "enabled": True, "lan": False, "internet": True, "port": 8765,
+            }
+            try:
+                with patch.object(
+                    panel.tunnel, "start", AsyncMock(side_effect=TimeoutError("API TCP"))
+                ):
+                    await panel.start(port=0)
+                controls = gui.settings_tab.web_panel_controls
+                check("GUI має контролер веб-панелі", controls is not None)
+                if controls is not None:
+                    controls._refresh()
+                    check(
+                        "GUI пояснює локальну доступність після збою HTTPS",
+                        controls.status.cget("text") == t(
+                            "panel_tunnel_error", error="TimeoutError: API TCP"
+                        ),
+                    )
+                    check("GUI зберігає локальну адресу після збою HTTPS",
+                          controls.url.get() == panel.urls[0])
+            finally:
+                await panel.stop()
+                fake.settings.web_panel = previous
+                panel.error = ""
+        asyncio.run(tunnel_status_checks())
 
         print("\n[3] Звірка обов'язкових полів SettingsTab (__annotations__)")
         check(

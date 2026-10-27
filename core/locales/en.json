@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Remote panel link",
   "tg_btn_tunnel": "🌐 Panel",
   "tg_tunnel_unavailable": "Internet panel unavailable. Enable the web panel and HTTPS tunnel in PC settings.",
-  "tg_tunnel_link": "Panel: {url}\nConnection code: <code>{code}</code>"
+  "tg_tunnel_link": "Panel: {url}\nConnection code: <code>{code}</code>",
+  "panel_tunnel_error": "Panel available locally. HTTPS tunnel unavailable: {error}"
 }

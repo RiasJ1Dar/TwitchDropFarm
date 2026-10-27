@@ -68,6 +68,8 @@ class WebPanelControls:
         self.status.configure(
             text=t("panel_starting")
             if busy
+            else t("panel_tunnel_error", error=error)
+            if error and self.panel.running
             else t("panel_error", error=error)
             if error
             else t("panel_online")

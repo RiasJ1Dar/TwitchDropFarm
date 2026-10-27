@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Посилання на віддалену панель",
   "tg_btn_tunnel": "🌐 Панель",
   "tg_tunnel_unavailable": "Панель через інтернет недоступна. Увімкніть веб-панель і HTTPS-тунель у налаштуваннях ПК.",
-  "tg_tunnel_link": "Панель: {url}\nКод підключення: <code>{code}</code>"
+  "tg_tunnel_link": "Панель: {url}\nКод підключення: <code>{code}</code>",
+  "panel_tunnel_error": "Панель працює локально. HTTPS-тунель недоступний: {error}"
 }

@@ -406,5 +406,6 @@
   "tg_cmd_tunnel": "Link zum Fernsteuerungspanel",
   "tg_btn_tunnel": "🌐 Panel",
   "tg_tunnel_unavailable": "Internetpanel nicht verfügbar. Webpanel und HTTPS-Tunnel am PC aktivieren.",
-  "tg_tunnel_link": "Panel: {url}\nCode: <code>{code}</code>"
+  "tg_tunnel_link": "Panel: {url}\nCode: <code>{code}</code>",
+  "panel_tunnel_error": "Panel lokal verfügbar. HTTPS-Tunnel nicht verfügbar: {error}"
 }
