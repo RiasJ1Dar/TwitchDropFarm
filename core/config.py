@@ -239,6 +239,7 @@ class Stage(Enum):
     DROP_CHANNELS = auto()
     FIND_CHANNELS = auto()
     PICK_CHANNEL = auto()
+    FIND_IDLE_CHANNELS = auto()
     RESTART = auto()
     QUIT = auto()
 

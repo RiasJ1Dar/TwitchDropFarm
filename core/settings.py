@@ -37,6 +37,13 @@ class ScheduleConfig(TypedDict):
     end: str
 
 
+class WebPanelConfig(TypedDict):
+    enabled: bool
+    lan: bool
+    internet: bool
+    port: int
+
+
 class ConfigShape(TypedDict):
     farm_mode: FarmMode
     priority: list[str]
@@ -75,6 +82,9 @@ class ConfigShape(TypedDict):
     discord_webhook: str
     hint_links: bool
     farm_schedule: ScheduleConfig
+    idle_enabled: bool
+    idle_channels: list[str]
+    web_panel: WebPanelConfig
 
 
 DEFAULT_TELEGRAM: TelegramConfig = {
@@ -144,6 +154,9 @@ DEFAULTS: ConfigShape = {
     "hint_links": True,
     "farm_schedule": {"enabled": False, "days": list(range(7)),
                       "start": "08:00", "end": "23:00"},
+    "idle_enabled": False,
+    "idle_channels": [],
+    "web_panel": {"enabled": False, "lan": False, "internet": False, "port": 8765},
 }
 
 

@@ -10,8 +10,10 @@ from core import autostart
 from core.config import MAX_IMAGE_SIZE, MIN_IMAGE_SIZE, documents_dir
 from core.config import FarmMode as PriorityMode
 from core.i18n import LANGS, NAMES, t
+from gui.idle_panel import IdlePanel
 from gui.schedule_panel import SchedulePanel
 from gui.theme import PRESETS
+from gui.web_panel_controls import WebPanelControls
 
 if TYPE_CHECKING:
     from gui.app import GUI
@@ -164,6 +166,9 @@ class SettingsTab:
             ).pack(anchor="w", pady=3)
 
         self.schedule_panel = SchedulePanel(gui, right)
+        self.idle_panel = IdlePanel(gui, right)
+        self.web_panel_controls = (WebPanelControls(gui, right, gui.web_panel)
+                                   if gui.web_panel is not None else None)
 
         lang_box = gui._block(right, t("language"), top=PAD)
         self._lang_codes = ["auto", *LANGS]

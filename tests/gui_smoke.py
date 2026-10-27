@@ -88,6 +88,9 @@ class FakeMiner:
         self.events = EventBus()
         self.control = ControlBus()
         self.paused = False
+        self.offline = False
+        self.idle_viewing = False
+        self.current_channel = None
         self.active_campaign = None
         self.campaigns: list[Any] = []
         self.history = FakeHistory()
@@ -116,7 +119,9 @@ def run_smoke_tests() -> int:
 
     try:
         print("\n[2] Побудова повного GUI")
-        gui = GUI(cast(Miner, fake))
+        from core.web_panel import WebPanel
+        panel = WebPanel(cast(Miner, fake))
+        gui = GUI(cast(Miner, fake), web_panel=panel)
         gui.root.withdraw()
         gui.root.update()
         check("вікно GUI успішно створене", gui.root is not None)

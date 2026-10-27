@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import html
 import logging
+from collections.abc import Callable
 from pathlib import Path
 from time import time
 from typing import TYPE_CHECKING, Any
@@ -47,6 +48,7 @@ from core.events import (
 )
 from core.i18n import t
 from core.protocol import TELEGRAM_ENDPOINT as TELEGRAM_API
+from notify.remote_discovery import RemoteDiscovery
 from notify.telegram_client import TelegramClient
 from notify.telegram_commands import parse_command
 from notify.telegram_views import (
@@ -197,8 +199,10 @@ BIO = Router()
 
 
 class TelegramNotifier:
-    def __init__(self, twitch: Twitch):
+    def __init__(self, twitch: Twitch, *,
+                 panel_link: Callable[[], tuple[str, str]] | None = None):
         self._twitch = twitch
+        self._panel_link = panel_link
         self._settings = twitch.settings
         self._client = TelegramClient(
             token=self._config.get("bot_token", ""),
@@ -208,6 +212,11 @@ class TelegramNotifier:
             commands_provider=command_catalog,
         )
         self._report_task: asyncio.Task[None] | None = None
+        self._discovery_task: asyncio.Task[None] | None = None
+        self._discovery = (
+            RemoteDiscovery(lambda *a, **kw: self._api(*a, **kw), panel_link)
+            if panel_link else None
+        )
         self._unsubscribe: Any = None
         # троттлінг рутини: не частіше ніж раз на стільки секунд для того самого типу
         self._last_routine: dict[str, float] = {}
@@ -265,6 +274,8 @@ class TelegramNotifier:
             return
         self._client.token = token
         await self._client.start()
+        if self._discovery is not None:
+            self._discovery_task = asyncio.create_task(self._discovery_loop())
         self._unsubscribe = self._twitch.events.subscribe(self._on_event)
         if self._config["allow_control"]:
             await self.register_commands()
@@ -285,6 +296,18 @@ class TelegramNotifier:
         await self._set_bio(t("farm_idle"))
 
     async def stop(self) -> None:
+        if self._discovery_task is not None:
+            self._discovery_task.cancel()
+            try:
+                await self._discovery_task
+            except asyncio.CancelledError:
+                pass
+            self._discovery_task = None
+            if self._discovery is not None:
+                try:
+                    await asyncio.wait_for(self._discovery.publish([], enabled=False), timeout=10)
+                except (TimeoutError, aiohttp.ClientError):
+                    logger.warning("APK: не вдалося відкликати запис; він спливе за 120 секунд")
         if self._unsubscribe is not None:
             self._unsubscribe()
             self._unsubscribe = None
@@ -298,6 +321,16 @@ class TelegramNotifier:
         await self._client.stop()
 
     # ------------------------------------------------------------ транспорт
+
+    async def _discovery_loop(self) -> None:
+        assert self._discovery is not None
+        while True:
+            try:
+                await self._discovery.publish(self._chat_ids, enabled=self._config["allow_control"])
+            except Exception as exc:
+                # Не друкувати URL Bot API: він містить token.
+                logger.warning("APK: помилка оновлення службового запису (%s)", type(exc).__name__)
+            await asyncio.sleep(45)
 
     @property
     def _api(self) -> Any:
@@ -582,6 +615,8 @@ class TelegramNotifier:
         if parsed is None:
             return
         command, argument = parsed.name, parsed.argument
+        if command == "start" and argument == "tunnel":
+            command = "tunnel"
         control = self._twitch.control
 
         if command in ("start", "help", "menu"):
@@ -592,6 +627,14 @@ class TelegramNotifier:
             await self.send(self._inventory_text(), chat_id=chat_id, keyboard=True)
         elif command == "campaigns":
             await self.send(self._campaigns_text(), chat_id=chat_id, keyboard=True)
+        elif command in ("tunnel", "panel"):
+            # Код керування — тільки власникам із чинного білого списку.
+            if chat_id not in self._chat_ids or not self._config["allow_control"]:
+                return
+            url, code = self._panel_link() if self._panel_link is not None else ("", "")
+            body = (t("tg_tunnel_link", url=html.escape(url), code=html.escape(code))
+                    if url and code else t("tg_tunnel_unavailable"))
+            await self.send(body, chat_id=chat_id, keyboard=True)
         elif command == "pause":
             control.send(Command(CommandType.PAUSE))
             await self.send(t("tg_paused"), chat_id=chat_id, keyboard=True)

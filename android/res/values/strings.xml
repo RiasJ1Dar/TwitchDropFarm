@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">Settings</string>
+    <string name="bot_token">Bot token</string>
+    <string name="chat_id">Private chat ID</string>
+    <string name="auto_connect">Find and connect</string>
+    <string name="forget">Forget connection</string>
+    <string name="searching">Finding panel…</string>
+    <string name="storage_error">Secure storage unavailable. Enter your credentials again.</string>
+    <string name="discovery_error">Panel unavailable. Check token, chat ID, and HTTPS and Telegram control on PC. Retry in 45 seconds.</string>
+    <string name="hint">No Telegram app needed. Enter your own bot token and private chat ID once. The token grants bot access and is stored encrypted. For manual connection enter the address below.</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">Remote control</string>
+    <string name="connect">Connect</string>
+    <string name="invalid_address">Check channels, schedule days and times</string>
+    <string name="connection_error">Connection to PC lost. Reconnecting…</string>
+    <string name="ssl_error">Connection to PC lost. Reconnecting…</string>
+</resources>

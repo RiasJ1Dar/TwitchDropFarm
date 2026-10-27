@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">Ayarlar</string>
+    <string name="bot_token">Bot jetonu</string>
+    <string name="chat_id">Özel sohbet kimliği</string>
+    <string name="auto_connect">Bul ve bağlan</string>
+    <string name="forget">Bağlantıyı unut</string>
+    <string name="searching">Panel aranıyor…</string>
+    <string name="storage_error">Güvenli depolama kullanılamıyor. Bilgileri yeniden girin.</string>
+    <string name="discovery_error">Panel kullanılamıyor. Jetonu, kimliği, PC üzerinde HTTPS ve Telegram kontrolünü denetleyin. 45 saniye sonra tekrar.</string>
+    <string name="hint">Telegram uygulaması gerekmez. Kendi bot jetonunuzu ve özel sohbet kimliğini bir kez girin. Jeton bota erişim sağlar ve şifreli saklanır. Elle bağlantı adresi aşağıdadır.</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">Uzaktan kontrol</string>
+    <string name="connect">Bağlan</string>
+    <string name="invalid_address">Kanalları, günleri ve saatleri kontrol edin</string>
+    <string name="connection_error">PC bağlantısı kesildi. Yeniden bağlanılıyor…</string>
+    <string name="ssl_error">PC bağlantısı kesildi. Yeniden bağlanılıyor…</string>
+</resources>

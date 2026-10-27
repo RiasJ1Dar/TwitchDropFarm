@@ -68,6 +68,7 @@ from core.events import (
 from core.history import History
 from core.i18n import t
 from core.identity import Identity
+from core.idle import IDLE_REFRESH_SECONDS, IdleChannels
 from core.images import ImageCache
 from core.inventory import InventoryLoader
 from core.model import Campaign, Drop
@@ -154,6 +155,7 @@ class Miner:
         self._drops: dict[str, Drop] = {}
         self.wanted = []  # сеттер нижче будує ще й індекс пріоритетів
         self.channel_selector = ChannelSelector(self)
+        self.idle_channels = IdleChannels(self)
         # точкові топіки активного каналу; тримаємо імена, щоб відписати
         self._live_topics: list[str] = []
         # рейд, до якого вже приєднались: Twitch шле подію кілька разів
@@ -171,6 +173,7 @@ class Miner:
             failed=lambda channel: self._note_delivery_failed(channel),
             check_stall=lambda before, channel: self._check_stall(before, channel),
             stop=lambda: self.stop_watching(),
+            idle=lambda: self.watch_session.idle,
         ), self._tasks)
         self._upcoming: deque[datetime] = deque()
 
@@ -223,6 +226,10 @@ class Miner:
     @property
     def offline(self) -> bool:
         return self.api.offline
+
+    @property
+    def idle_viewing(self) -> bool:
+        return self.watch_session.idle
 
     @property
     def current_channel(self) -> Channel | None:
@@ -450,6 +457,7 @@ class Miner:
             drops_enabled=channel.drops_on,
             acl_based=channel.from_allowlist_flag,
             stream_title=channel.stream.title if channel.stream else "",
+            idle=self.idle_viewing and self.watching.peek() is channel,
         )
 
     def _publish_channels(self) -> None:
@@ -549,20 +557,20 @@ class Miner:
             farmable=self.can_farm, priority=self.priority_of,
         )
 
-    def watch(self, channel: Channel, *, announce: bool = True) -> None:
+    def watch(self, channel: Channel, *, announce: bool = True, idle: bool = False) -> None:
         if not self.watch_allowed:
             return
         self._follow_settings(channel)
-        self.watch_session.activate(channel)
+        self.watch_session.activate(channel, idle=idle)
         self._stall_since = None
         self._stall_alerted = False
         self._delivery_failures = 0
         self.events.emit(WatchingChanged(channel=self._snapshot(channel)))
         if announce:
-            self.events.status(t("status_watching", name=channel.name))
+            self.events.status(t("idle_watching" if idle else "status_watching", name=channel.name))
         # показуємо дроп одразу: інакше в інтерфейсі понад хвилину висіло б
         # «дроп не визначено», хоча активна кампанія відома вже зараз
-        if (campaign := self.active_campaign(channel)) is not None:
+        if not idle and (campaign := self.active_campaign(channel)) is not None:
             if (drop := campaign.next_drop) is not None:
                 drop.show()
 
@@ -1157,6 +1165,11 @@ class Miner:
                 self.go(Stage.LOAD_INVENTORY)
         elif kind is CommandType.SCHEDULE_CHANGED:
             self._sync_schedule()
+        elif kind is CommandType.IDLE_CHANGED:
+            self.idle_channels.invalidate()
+            if self.watch_session.idle:
+                self.stop_watching()
+            self.go(Stage.LOAD_INVENTORY)
         elif kind is CommandType.RELOAD:
             self.inventory.invalidate()
             self.go(Stage.LOAD_INVENTORY)
@@ -1248,6 +1261,7 @@ class Miner:
 
         self.watch_session.start()
         self._tasks.launch(self._schedule_loop())
+        self._tasks.launch(self._idle_upkeep())
 
         self._tasks.launch(self._check_updates())
 
@@ -1294,6 +1308,8 @@ class Miner:
                 await self._find_channels()
             elif self._stage is Stage.PICK_CHANNEL:
                 self._pick_channel()
+            elif self._stage is Stage.FIND_IDLE_CHANNELS:
+                await self._pick_idle_channel()
 
             # прокидаємось на зміну стану або на команду — саме на подію, а не
             # за таймером: опитування змушувало цикл переграти поточний стан
@@ -1383,7 +1399,7 @@ class Miner:
             self.go(Stage.FIND_CHANNELS)
         else:
             self.say(t("say_no_campaigns"))
-            self.go(Stage.IDLE)
+            self.go(Stage.FIND_IDLE_CHANNELS if self.settings.idle_enabled else Stage.IDLE)
 
     async def _find_channels(self) -> None:
         self.events.status(t("status_searching"))
@@ -1425,7 +1441,31 @@ class Miner:
             self._stage_changed.clear()
             return
         self.say(t("say_no_channel"))
+        self.go(Stage.FIND_IDLE_CHANNELS if self.settings.idle_enabled else Stage.IDLE)
+
+    async def _pick_idle_channel(self) -> None:
+        if self.paused or not self.settings.idle_enabled or not self.settings.idle_channels:
+            self.go(Stage.IDLE)
+            return
+        logins = list(self.settings.idle_channels)
+        channels = await self.idle_channels.refresh(logins)
+        if (self.paused or self._stage is not Stage.FIND_IDLE_CHANNELS
+                or not self.settings.idle_enabled or logins != self.settings.idle_channels):
+            return
+        for channel in channels:
+            if channel.live and not self.benched(channel):
+                self.watch(channel, idle=True)
+                self._stage_changed.clear()
+                return
+        self.events.status(t("idle_no_channel"))
         self.go(Stage.IDLE)
+
+    async def _idle_upkeep(self) -> None:
+        while not await sleep_unless(self._quitting, IDLE_REFRESH_SECONDS):
+            # Без переобліку простій міг би тримати канал аж до годинного тіку.
+            if (self.settings.idle_enabled and not self.paused
+                    and (self.watch_session.idle or self._stage is Stage.IDLE)):
+                self.go(Stage.LOAD_INVENTORY)
 
     # ================================================================ зупинка
 
@@ -1443,6 +1483,7 @@ class Miner:
         self._by_id.clear()
         self._drops.clear()
         self.channels.clear()
+        self.idle_channels.clear()
         self.wanted.clear()
         self._upcoming.clear()
         self._shown_progress.clear()

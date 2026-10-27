@@ -25,6 +25,7 @@ class WatchHooks:
     failed: Callable[[Channel], None]
     check_stall: Callable[[int | None, Channel], None]
     stop: Callable[[], None]
+    idle: Callable[[], bool] = lambda: False
 
 
 class WatchSession:
@@ -32,17 +33,20 @@ class WatchSession:
         self.hooks = hooks
         self._tasks = tasks
         self.watching: Slot[Channel] = Slot()
+        self.idle = False
         self.restart = asyncio.Event()
         self._changed = asyncio.Event()
         self._generation = 0
         self._task: asyncio.Task | None = None
         self._completion_retry: dict[str, float] = {}
 
-    def activate(self, channel: Channel) -> None:
+    def activate(self, channel: Channel, *, idle: bool = False) -> None:
+        self.idle = idle
         self.watching.put(channel)
         self.interrupt()
 
     def deactivate(self) -> None:
+        self.idle = False
         self.watching.clear()
         self.interrupt()
 
@@ -130,6 +134,11 @@ class WatchSession:
         if not valid():
             return
         # Показуємо лише підтверджені Twitch хвилини, без локального лічильника.
+        if self.hooks.idle():
+            self.restart.clear()
+            remaining = max(0.0, WATCH_PERIOD.total_seconds() - (monotonic() - sent_at))
+            await sleep_unless(self.restart, remaining)
+            return
         await self.hooks.confirm(channel, valid)
         if not valid():
             return

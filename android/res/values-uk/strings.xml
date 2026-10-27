@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">Налаштування</string>
+    <string name="bot_token">Токен бота</string>
+    <string name="chat_id">ID приватного чату</string>
+    <string name="auto_connect">Знайти та підключити</string>
+    <string name="forget">Забути підключення</string>
+    <string name="searching">Шукаємо панель…</string>
+    <string name="storage_error">Не вдалося відкрити захищене сховище. Введіть дані знову.</string>
+    <string name="discovery_error">Панель недоступна. Перевірте токен, ID чату та HTTPS і Telegram-керування на ПК. Повтор за 45 секунд.</string>
+    <string name="hint">Telegram встановлювати не потрібно. Введіть токен свого бота та ID приватного чату один раз. Токен надає доступ до бота й зберігається зашифрованим. Для ручного підключення введіть адресу нижче.</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">Віддалене керування</string>
+    <string name="connect">Підключитися</string>
+    <string name="invalid_address">Перевірте канали, дні й час розкладу</string>
+    <string name="connection_error">Зв’язок із ПК втрачено. Повторне підключення…</string>
+    <string name="ssl_error">Зв’язок із ПК втрачено. Повторне підключення…</string>
+</resources>

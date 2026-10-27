@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">Paramètres</string>
+    <string name="bot_token">Jeton du bot</string>
+    <string name="chat_id">ID du chat privé</string>
+    <string name="auto_connect">Rechercher et connecter</string>
+    <string name="forget">Oublier la connexion</string>
+    <string name="searching">Recherche du panneau…</string>
+    <string name="storage_error">Stockage sécurisé indisponible. Saisissez à nouveau les identifiants.</string>
+    <string name="discovery_error">Panneau indisponible. Vérifiez jeton, ID, HTTPS et contrôle Telegram sur le PC. Nouvel essai dans 45 secondes.</string>
+    <string name="hint">Aucune application Telegram requise. Saisissez une fois le jeton de votre bot et l’ID privé. Le jeton donne accès au bot et est stocké chiffré. Adresse manuelle ci-dessous.</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">Contrôle à distance</string>
+    <string name="connect">Se connecter</string>
+    <string name="invalid_address">Vérifiez chaînes, jours et horaires</string>
+    <string name="connection_error">Connexion au PC perdue. Reconnexion…</string>
+    <string name="ssl_error">Connexion au PC perdue. Reconnexion…</string>
+</resources>

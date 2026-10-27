@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">Ustawienia</string>
+    <string name="bot_token">Token bota</string>
+    <string name="chat_id">ID prywatnego czatu</string>
+    <string name="auto_connect">Znajdź i połącz</string>
+    <string name="forget">Zapomnij połączenie</string>
+    <string name="searching">Szukanie panelu…</string>
+    <string name="storage_error">Bezpieczny magazyn niedostępny. Wpisz dane ponownie.</string>
+    <string name="discovery_error">Panel niedostępny. Sprawdź token, ID, HTTPS i sterowanie Telegram na PC. Ponowienie za 45 sekund.</string>
+    <string name="hint">Aplikacja Telegram nie jest potrzebna. Wpisz raz token swojego bota i prywatne ID. Token daje dostęp do bota i jest szyfrowany. Adres ręczny poniżej.</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">Zdalne sterowanie</string>
+    <string name="connect">Połącz</string>
+    <string name="invalid_address">Sprawdź kanały, dni i godziny</string>
+    <string name="connection_error">Utracono połączenie z PC. Ponawianie…</string>
+    <string name="ssl_error">Utracono połączenie z PC. Ponawianie…</string>
+</resources>

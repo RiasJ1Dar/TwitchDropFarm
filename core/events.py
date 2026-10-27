@@ -268,6 +268,7 @@ class ChannelSnapshot:
     # з неї не видно, у що грають; гра названа саме в заголовку. Людина 17.08:
     # «не зрозуміло яка гра фармиться зараз».
     stream_title: str = ""
+    idle: bool = False
 
 
 @dataclass(frozen=True)
@@ -508,6 +509,7 @@ class CommandType(Enum):
     RESUME = auto()
     RELOAD = auto()
     SCHEDULE_CHANGED = auto()
+    IDLE_CHANGED = auto()
     # повний перезапуск процесу, на відміну від RELOAD (лише перечитати інвентар)
     REBOOT = auto()
     SWITCH = auto()

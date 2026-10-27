@@ -37,3 +37,10 @@ docs/*.vcheck-out.txt
 *.visual-check.*
 review-*/
 visual-check/
+
+# Відновлюється за перевіреним SHA256 через tools/fetch_cloudflared.py.
+vendor/cloudflared*
+
+# Ключі підпису APK залишаються поза репозиторієм.
+*.jks
+*.keystore

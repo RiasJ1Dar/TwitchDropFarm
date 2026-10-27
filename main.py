@@ -163,11 +163,24 @@ if __name__ == "__main__":
         client.history.attach(client.events)
 
         gui = tray = None
+        panel = None
+        panel_task = None
+        if not one_shot:
+            from core.web_panel import WebPanel
+            panel = WebPanel(client)
+
+            async def start_panel() -> None:
+                try:
+                    await panel.start()
+                except Exception as error:
+                    logger.error("Веб-панель не запущено: %s", error)
+
+            panel_task = asyncio.create_task(start_panel())
         started_in_tray = False
         if use_gui:
             from gui.app import GUI
             from gui.tray import Tray
-            gui = GUI(client)
+            gui = GUI(client, web_panel=panel)
             gui.start()
             tray = Tray(client, gui)
             tray.start()
@@ -178,7 +191,8 @@ if __name__ == "__main__":
         telegram = None
         if settings.telegram["enabled"] and settings.telegram["bot_token"]:
             from notify.telegram import TelegramNotifier
-            telegram = TelegramNotifier(client)
+            telegram = TelegramNotifier(
+                client, panel_link=panel.connection_info if panel else None)
             await telegram.start()
 
         # Другий канал сповіщень. Односторонній і без токена — потрібна лише
@@ -320,6 +334,11 @@ if __name__ == "__main__":
             print("Фатальна помилка:\n")
             print(traceback.format_exc())
         finally:
+            if panel_task is not None:
+                panel_task.cancel()
+                await asyncio.gather(panel_task, return_exceptions=True)
+            if panel is not None:
+                await panel.close()
             if telegram is not None:
                 await telegram.stop()
             if discord is not None:

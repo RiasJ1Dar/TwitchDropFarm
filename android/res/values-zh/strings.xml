@@ -1,0 +1,17 @@
+<resources>
+    <string name="settings">设置</string>
+    <string name="bot_token">机器人令牌</string>
+    <string name="chat_id">私人聊天ID</string>
+    <string name="auto_connect">查找并连接</string>
+    <string name="forget">忘记连接</string>
+    <string name="searching">正在查找面板…</string>
+    <string name="storage_error">安全存储不可用，请重新输入凭据。</string>
+    <string name="discovery_error">面板不可用，请检查令牌、聊天ID、电脑上的HTTPS和Telegram控制。45秒后重试。</string>
+    <string name="hint">无需安装Telegram。只需输入一次自己的机器人令牌和私人聊天ID。令牌可访问机器人，并加密存储。手动连接请在下方输入地址。</string>
+    <string name="app_name">Twitch Drop Farm Remote</string>
+    <string name="address">远程控制</string>
+    <string name="connect">连接</string>
+    <string name="invalid_address">请检查频道、日期和时间</string>
+    <string name="connection_error">与电脑的连接已断开，正在重连…</string>
+    <string name="ssl_error">与电脑的连接已断开，正在重连…</string>
+</resources>

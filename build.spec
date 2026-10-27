@@ -1,9 +1,7 @@
 # PyInstaller: один self-contained бінарник (Windows .exe / Linux / macOS).
 #
-# Нічого зовнішнього не пакуємо: браузер беремо системний (Edge/Chrome/Chromium),
-# а Node.js не потрібен, бо замість Playwright використовується власний
-# CDP-клієнт. Тому збірка виходить компактною — усе, що треба, це Python-рантайм
-# і Tcl/Tk.
+# Браузер беремо системний (Edge/Chrome/Chromium); Node.js не потрібен.
+# Для явного ввімкнення HTTPS-панелі пакуємо перевірений cloudflared.
 #
 # Збірка:  python -m PyInstaller build.spec --noconfirm
 #
@@ -13,6 +11,7 @@
 # запускають чужий Python із чужими бібліотеками. `python -m` бере інтерпретатор
 # за розташуванням і такої підміни не допускає.
 import sys
+from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files
 
@@ -22,6 +21,9 @@ from PyInstaller.utils.hooks import collect_data_files
 # themes/blue.json. Рівно той клас дефекту, який ловиться тільки живим запуском
 # збірки, — тому крок «перевірити бінарник» у релізному CI обов'язковий.
 CTK_DATA = collect_data_files("customtkinter")
+HELPER = Path("vendor") / ("cloudflared.exe" if sys.platform == "win32" else "cloudflared")
+if not HELPER.is_file():
+    raise RuntimeError("Спершу виконайте python tools/fetch_cloudflared.py")
 
 _HIDDEN = [
     # підтягуються динамічно, тому PyInstaller їх сам не бачить
@@ -44,8 +46,9 @@ else:
 a = Analysis(
     ["main.py"],
     pathex=[],
-    binaries=[],
-    datas=[("core/locales", "core/locales"), *CTK_DATA],
+    binaries=[(str(HELPER), "vendor")],
+    datas=[("core/locales", "core/locales"), ("webui", "webui"),
+           ("vendor/cloudflared-LICENSE", "vendor"), *CTK_DATA],
     hiddenimports=_HIDDEN,
     hookspath=[],
     runtime_hooks=[],

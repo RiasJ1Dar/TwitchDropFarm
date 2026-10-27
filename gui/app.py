@@ -77,6 +77,7 @@ from gui.widgets import WidgetsMixin
 
 if TYPE_CHECKING:
     from core.client import MinerClient as Twitch
+    from core.web_panel import WebPanel
     from gui.settings_tab import SettingsTab
 
 logger = logging.getLogger("TwitchDrops")
@@ -147,7 +148,8 @@ class GUI(
     tiles_holder: tk.Frame
     _tiles_columns: int
 
-    def __init__(self, twitch: Twitch):
+    def __init__(self, twitch: Twitch, *, web_panel: WebPanel | None = None):
+        self.web_panel = web_panel
         self._twitch = twitch
         self._closed = asyncio.Event()
         self._poll_task: asyncio.Task[None] | None = None
@@ -860,6 +862,10 @@ class GUI(
         self.channel_var.set(
             f"{event.channel.name}  ·  {event.channel.game or t('no_game')}"
         )
+        if event.channel.idle:
+            self._growing.clear()
+            self.drop_var.set(t("idle_progress"))
+            self._set_progress(0)
         # Категорія «Special Events» не каже, у що грають, — гра названа
         # в заголовку трансляції. Ріжемо довгий: у турнірних заголовках
         # після назви йде перелік команд і хештеги.
