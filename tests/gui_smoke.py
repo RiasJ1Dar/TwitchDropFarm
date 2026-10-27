@@ -12,7 +12,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, cast
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 # Додаємо корінь проєкту до шляхів пошуку
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -133,9 +133,10 @@ def run_smoke_tests() -> int:
                 "enabled": True, "lan": False, "internet": True, "port": 8765,
             }
             try:
-                with patch.object(
-                    panel.tunnel, "start", AsyncMock(side_effect=TimeoutError("API TCP"))
-                ):
+                async def failed(_port):
+                    panel.tunnel.error = "TimeoutError: API TCP"
+                    raise TimeoutError("API TCP")
+                with patch.object(panel.tunnel, "start", failed):
                     await panel.start(port=0)
                 controls = gui.settings_tab.web_panel_controls
                 check("GUI має контролер веб-панелі", controls is not None)
@@ -152,7 +153,6 @@ def run_smoke_tests() -> int:
             finally:
                 await panel.stop()
                 fake.settings.web_panel = previous
-                panel.error = ""
         asyncio.run(tunnel_status_checks())
 
         print("\n[3] Звірка обов'язкових полів SettingsTab (__annotations__)")

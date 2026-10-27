@@ -393,7 +393,7 @@
   "panel_schedule_hint": "使用电脑时区，跨夜时段归属于开始日期。",
   "panel_enabled": "启用网页面板",
   "panel_lan": "允许局域网访问",
-  "panel_internet": "通过Cloudflare使用临时HTTPS链接",
+  "panel_internet": "通过tunnl.gg使用临时HTTPS链接",
   "panel_port": "端口",
   "panel_apply": "应用",
   "panel_hint": "APK需要启用HTTPS和Telegram控制。矿工会在私人聊天中置顶服务记录。只需在APK中输入一次机器人令牌和聊天ID。令牌可访问机器人，请仅保存在自己的手机上。无需Telegram客户端。",

@@ -114,7 +114,7 @@ public final class MainActivity extends Activity {
         address.setSingleLine(true);
         address.setTextColor(Color.WHITE);
         address.setHintTextColor(Color.LTGRAY);
-        address.setHint("https://…trycloudflare.com");
+        address.setHint("https://…tunnl.gg");
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(preferences.getString("url", ""));
@@ -138,6 +138,7 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(17,16,21));
         WebSettings settings = web.getSettings();
+        settings.setUserAgentString("TwitchDropFarmRemote/1.3.2");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);

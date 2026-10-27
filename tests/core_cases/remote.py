@@ -146,7 +146,7 @@ def remote_checks() -> None:
             await panel.close()
         check("HTTP: закриття очищає коди й сесії", not panel.code and not panel._sessions)
 
-        info = ["https://test-one.trycloudflare.com", "abcdEFGH0123_-45"]
+        info = ["https://test-one.tunnl.gg", "abcdEFGH0123_-45"]
         sent, pinned, calls = {}, {}, []
         next_id = 0
         fail_pin = True
@@ -188,7 +188,7 @@ def remote_checks() -> None:
             "APK discovery: запис має короткий строк дії",
             time() < record["expires"] <= time() + 121,
         )
-        info[0] = "https://test-two.trycloudflare.com"
+        info[0] = "https://test-two.tunnl.gg"
         await discovery.publish([111], enabled=True)
         check(
             "APK discovery: зміна адреси редагує один запис",

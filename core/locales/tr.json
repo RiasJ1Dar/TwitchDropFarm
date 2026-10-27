@@ -393,7 +393,7 @@
   "panel_schedule_hint": "PC saat dilimi kullanılır. Gece aralıkları başlangıç gününe aittir.",
   "panel_enabled": "Web panelini etkinleştir",
   "panel_lan": "Yerel ağa izin ver",
-  "panel_internet": "Cloudflare üzerinden geçici HTTPS bağlantısı",
+  "panel_internet": "tunnl.gg üzerinden geçici HTTPS bağlantısı",
   "panel_port": "Port",
   "panel_apply": "Uygula",
   "panel_hint": "APK için HTTPS ve Telegram kontrolünü açın. Madenci özel sohbete bir kayıt sabitler. APK içinde bot jetonunu ve sohbet kimliğini bir kez girin. Jeton bota erişim sağlar; kendi telefonunuzda saklayın. Telegram istemcisi gerekmez.",

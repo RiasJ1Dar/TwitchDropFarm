@@ -93,9 +93,6 @@ jobs:
       # Через модуль, а не через pyinstaller.exe: обгортки консольних скриптів
       # містять вшитий абсолютний шлях до інтерпретатора. На CI це не болить, але
       # команда мусить бути тією самою, що в інструкції для людини.
-      - name: Перевірений помічник HTTPS-тунелю
-        run: python tools/fetch_cloudflared.py
-
       - name: Збірка
         run: python -m PyInstaller build.spec --noconfirm
 

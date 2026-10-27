@@ -393,7 +393,7 @@
   "panel_schedule_hint": "Times use the PC time zone. Overnight intervals belong to their starting day.",
   "panel_enabled": "Enable web panel",
   "panel_lan": "Allow local network",
-  "panel_internet": "Temporary HTTPS link via Cloudflare",
+  "panel_internet": "Temporary HTTPS link via tunnl.gg",
   "panel_port": "Port",
   "panel_apply": "Apply",
   "panel_hint": "For APK enable HTTPS and Telegram control. The miner pins a service record in your private chat. Enter the bot token and chat ID once in APK. The token grants bot access; keep it on your own phone. No Telegram client required.",

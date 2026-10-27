@@ -393,7 +393,7 @@
   "panel_schedule_hint": "Se usa la zona horaria del PC. Los intervalos nocturnos pertenecen al día de inicio.",
   "panel_enabled": "Activar panel web",
   "panel_lan": "Permitir red local",
-  "panel_internet": "Enlace HTTPS temporal por Cloudflare",
+  "panel_internet": "Enlace HTTPS temporal por tunnl.gg",
   "panel_port": "Puerto",
   "panel_apply": "Aplicar",
   "panel_hint": "Para APK activa HTTPS y el control de Telegram. El minero fija un registro en tu chat privado. Introduce una vez el token del bot y el ID del chat en APK. El token da acceso al bot; guárdalo en tu propio teléfono. No requiere cliente de Telegram.",

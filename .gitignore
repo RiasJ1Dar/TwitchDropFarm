@@ -38,7 +38,7 @@ docs/*.vcheck-out.txt
 review-*/
 visual-check/
 
-# Відновлюється за перевіреним SHA256 через tools/fetch_cloudflared.py.
+# Старі діагностичні копії Cloudflare не входять до поточної збірки.
 vendor/cloudflared*
 
 # Ключі підпису APK залишаються поза репозиторієм.

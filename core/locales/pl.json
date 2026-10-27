@@ -393,7 +393,7 @@
   "panel_schedule_hint": "Czas według strefy PC. Nocny przedział należy do dnia rozpoczęcia.",
   "panel_enabled": "Włącz panel WWW",
   "panel_lan": "Zezwól na sieć lokalną",
-  "panel_internet": "Tymczasowy link HTTPS przez Cloudflare",
+  "panel_internet": "Tymczasowy link HTTPS przez tunnl.gg",
   "panel_port": "Port",
   "panel_apply": "Zastosuj",
   "panel_hint": "Dla APK włącz HTTPS i sterowanie Telegram. Miner przypnie wpis w prywatnym czacie. Wprowadź raz token bota i ID czatu w APK. Token daje dostęp do bota; zachowaj go na własnym telefonie. Klient Telegram nie jest wymagany.",

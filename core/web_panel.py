@@ -174,7 +174,7 @@ class WebPanel:
         self._unsubscribe = client.events.subscribe(self.state.on_event)
         self.code = ""
         self.port = 0
-        self.error = ""
+        self._error = ""
         self.urls: list[str] = []
         self.tunnel = QuickTunnel()
         self._runner: web.AppRunner | None = None
@@ -190,6 +190,10 @@ class WebPanel:
     @property
     def public_url(self) -> str:
         return self.tunnel.url
+
+    @property
+    def error(self) -> str:
+        return self._error or self.tunnel.error
 
     def connection_info(self) -> tuple[str, str]:
         return (self.public_url, self.code) if self.running and self.public_url else ("", "")
@@ -213,7 +217,7 @@ class WebPanel:
     async def start(self, *, port: int | None = None) -> None:
         async with self._lock:
             await self._stop()
-            self.error = ""
+            self._error = ""
             config = self.client.settings.web_panel
             self.validate_config(dict(config))
             if not config["enabled"]:
@@ -260,13 +264,11 @@ class WebPanel:
                 if config["internet"]:
                     try:
                         await self.tunnel.start(self.port)
-                    except Exception as exc:
-                        # Збій зовнішнього API не повинен забирати локальне керування.
-                        # QuickTunnel сам закриває невдалий дочірній процес.
-                        self.error = f"{type(exc).__name__}: {exc}"
+                    except Exception:
+                        # Помилка й відновлення зберігаються в одному місці — QuickTunnel.
                         log.exception("HTTPS-тунель недоступний; локальна панель працює")
             except BaseException as exc:
-                self.error = f"{type(exc).__name__}: {exc}"
+                self._error = f"{type(exc).__name__}: {exc}"
                 await self._stop()
                 raise
 

@@ -3,7 +3,7 @@ package ua.twitchdropfarm.remote;
 import java.net.URI;
 import java.util.Locale;
 
-/** Адреси панелі: HTTPS Cloudflare або явна IPv4 у локальній мережі. */
+/** Адреси панелі: HTTPS tunnl.gg або явна IPv4 у локальній мережі. */
 public final class PanelAddress {
     private PanelAddress() {}
     public static String normalize(String text) {
@@ -16,7 +16,7 @@ public final class PanelAddress {
             host = host.toLowerCase(Locale.ROOT);
             int port = uri.getPort();
             if ("https".equalsIgnoreCase(uri.getScheme())
-                    && host.matches("[a-z0-9-]+\\.trycloudflare\\.com")
+                    && host.matches("[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.tunnl\\.gg")
                     && (port == -1 || port == 443))
                 return "https://" + host;
             if ("http".equalsIgnoreCase(uri.getScheme()) && localIPv4(host)

@@ -393,7 +393,7 @@
   "panel_schedule_hint": "Les horaires suivent le fuseau du PC. Les plages nocturnes appartiennent au jour de début.",
   "panel_enabled": "Activer le panneau web",
   "panel_lan": "Autoriser le réseau local",
-  "panel_internet": "Lien HTTPS temporaire via Cloudflare",
+  "panel_internet": "Lien HTTPS temporaire via tunnl.gg",
   "panel_port": "Port",
   "panel_apply": "Appliquer",
   "panel_hint": "Pour APK, activez HTTPS et le contrôle Telegram. Le mineur épingle un enregistrement dans votre chat privé. Saisissez une fois le jeton du bot et l’ID du chat dans APK. Le jeton donne accès au bot ; gardez-le sur votre téléphone. Aucun client Telegram requis.",

@@ -393,7 +393,7 @@
   "panel_schedule_hint": "Es gilt die PC-Zeitzone. Nachtintervalle gehören zum Starttag.",
   "panel_enabled": "Webpanel aktivieren",
   "panel_lan": "Lokales Netzwerk erlauben",
-  "panel_internet": "Temporärer HTTPS-Link über Cloudflare",
+  "panel_internet": "Temporärer HTTPS-Link über tunnl.gg",
   "panel_port": "Port",
   "panel_apply": "Anwenden",
   "panel_hint": "Für APK HTTPS und Telegram-Steuerung aktivieren. Der Miner pinnt einen Eintrag im privaten Chat. Bot-Token und Chat-ID einmal in APK eingeben. Das Token gewährt Bot-Zugriff; nur auf dem eigenen Telefon speichern. Kein Telegram-Client nötig.",

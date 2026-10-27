@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import aiohttp
 
@@ -23,9 +23,10 @@ def tunnel_failure_checks() -> None:
         }
         panel = WebPanel(twitch)
         try:
-            with patch.object(
-                panel.tunnel, "start", AsyncMock(side_effect=TimeoutError("API TCP"))
-            ):
+            async def failed(_port):
+                panel.tunnel.error = "TimeoutError: API TCP"
+                raise TimeoutError("API TCP")
+            with patch.object(panel.tunnel, "start", failed):
                 await panel.start(port=0)
             check("Cloudflare timeout не закриває локальний сервер", panel.running)
             check("Після timeout немає публічного доступу", not panel.public_url)
@@ -47,7 +48,8 @@ def tunnel_failure_checks() -> None:
                 old_cookie = next(iter(client.cookie_jar)).value
 
             async def recovered(_port):
-                panel.tunnel.url = "https://recovered.trycloudflare.com"
+                panel.tunnel.url = "https://recovered.tunnl.gg"
+                panel.tunnel.error = ""
 
             with patch.object(panel.tunnel, "start", recovered):
                 await panel.start(port=0)
