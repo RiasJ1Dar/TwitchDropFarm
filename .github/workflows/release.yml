@@ -150,21 +150,21 @@ jobs:
 
       - name: Артефакт (запуск руками)
         if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}-${{ github.sha }}
           path: dist/${{ matrix.asset }}
 
       - name: Артефакт manifest (Windows, запуск руками)
         if: github.ref_type != 'tag' && matrix.kind == 'windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manifest-${{ github.sha }}
           path: dist/manifest.json
 
       - name: Артефакт установника (Windows, запуск руками)
         if: github.ref_type != 'tag' && matrix.kind == 'windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Windows-Setup-${{ github.sha }}
           path: dist/TwitchDropFarm-Setup-*.exe
