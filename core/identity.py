@@ -138,7 +138,11 @@ class Identity:
                 })
                 return
             except OSError as error:
-                log.warning(f"DPAPI не записав токен, лишаю відкритим: {error}")
+                # Відкритим текстом токен на диск не пишемо: файл прочитає будь-яка
+                # програма цього користувача. Токен живе до кінця сеансу, а після
+                # перезапуску програма попросить увійти знову.
+                log.warning(f"DPAPI не записав токен, на диск він не потрапить: {error}")
+                return
         save_json(TOKEN_FILE, payload)
 
     @staticmethod

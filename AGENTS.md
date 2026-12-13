@@ -11,10 +11,10 @@ PyInstaller в **один .exe без зовнішніх рантаймів**. �
 Twitch, щоб отримувати ігрові нагороди («дропи»). Живе в системному треї
 цілодобово. Керується з вікна і з Telegram-бота.
 
-**Канонічна тека:** `C:\Users\Користувач\Claude Twich v2`, гілка `main`.
+**Канонічна тека:** `Claude Twich v2` у профілі користувача, гілка `main`.
 Репозиторій: `https://github.com/RiasJ1Dar/TwitchDropFarm`.
 
-⚠️ Поруч є `C:\Users\Користувач\Claude Twich` — це **стара версія v1**, інший
+⚠️ Поруч є тека `Claude Twich` — це **стара версія v1**, інший
 репозиторій. Не плутати: сесії агентів часто відкриваються саме там.
 
 ---
@@ -88,7 +88,7 @@ powershell, лишається без мережі. Тому `TwitchDropFarm.exe
 **Запускати майнер так:**
 
 ```
-"C:/Windows/explorer.exe" "C:\Users\Користувач\Claude Twich v2\dist\TwitchDropFarm.exe"
+"C:/Windows/explorer.exe" "%USERPROFILE%\Claude Twich v2\dist\TwitchDropFarm.exe"
 ```
 
 `explorer` віддає процес оболонці робочого столу, поза деревом cmd/powershell.
@@ -178,13 +178,13 @@ ASCII-junction `C:\Users\Public\twitch-farm-v2`. На кириличному ш�
 
 | Що | Шлях |
 |---|---|
-| Код (канон) | `C:\Users\Користувач\Claude Twich v2` |
-| Нотатки, плани, передача | `C:\Users\Користувач\TwitchDropFarm\` (Obsidian) |
-| Ідеї та борг | `C:\Users\Користувач\TwitchDropFarm\IDEAS.md` |
+| Код (канон) | `%USERPROFILE%\Claude Twich v2` |
+| Нотатки, плани, передача | `%USERPROFILE%\TwitchDropFarm\` (Obsidian) |
+| Ідеї та борг | `%USERPROFILE%\TwitchDropFarm\IDEAS.md` |
 | Журнал проєкту | `C:\Users\Public\agent-board\twitch-log.md` |
 | Картка на дошці | `C:\Users\Public\agent-board\twitch.md` |
-| Налаштування програми | `C:\Users\Користувач\AppData\Local\TwitchDropFarm\settings.json` |
-| Журнал майнера | `C:\Users\Користувач\Documents\TwitchDropFarm\log.txt` |
+| Налаштування програми | `%USERPROFILE%\AppData\Local\TwitchDropFarm\settings.json` |
+| Журнал майнера | `%USERPROFILE%\Documents\TwitchDropFarm\log.txt` |
 | Індекс коду (junction) | `C:\Users\Public\twitch-farm-v2` |
 
 ---
