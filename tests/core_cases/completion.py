@@ -143,6 +143,9 @@ def completed_drop_checks() -> None:
         return True
 
     async def run_completion_loop():
+        # Вище паузу поставлено вигаданим часом (до 220-ї секунди), а цикл бере
+        # справжній monotonic — на щойно ввімкненій машині CI він ще менший.
+        twitch.watch_session._completion_retry.clear()
         twitch._stage = Stage.PICK_CHANNEL
         twitch._stage_changed.clear()
         channel.report_watching = delivered
