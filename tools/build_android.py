@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -48,11 +49,9 @@ def main() -> None:
     for folder in (generated, classes, dex):
         folder.mkdir()
     run(aapt, "compile", "--dir", work / "android/res", "-o", work / "resources.zip")
-    parts = [int(part) for part in VERSION.split(".")]
-    parts += [0] * (3 - len(parts))
-    version_code = sum(
-        value * multiplier for value, multiplier in zip(parts, (10000, 100, 1), strict=True)
-    )
+    # Хвилини від 1970 року: кожна збірка новіша за попередню. Номер із VERSION
+    # був однаковий у двох збірок 1.4, і телефон лишав стару замість нової.
+    version_code = int(time.time() // 60)
     run(
         aapt,
         "link",
@@ -134,6 +133,7 @@ def main() -> None:
         json.dumps(
             {
                 "version": VERSION,
+                "version_code": version_code,
                 "package": "ua.twitchdropfarm.remote",
                 "min_sdk": 23,
                 "target_sdk": 36,
