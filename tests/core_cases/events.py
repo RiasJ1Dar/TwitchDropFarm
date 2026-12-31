@@ -250,7 +250,7 @@ def routing_checks() -> None:
             id="c2", name="Жива", over=False, all_drops=drops,
             game=types.SimpleNamespace(name="Гра"))
         keeper = miner_stub(campaigns=[burnt, alive], history=book,
-                            _loss_told=set())
+                            _loss_told=set(), _confirmed_drops=set)
         Miner._check_losses(keeper)
         lost = book.entries(kind="lost")
         check("згорілий дроп із прогресом занесено", len(lost) == 1)
@@ -258,6 +258,17 @@ def routing_checks() -> None:
               lost and lost[0]["drop"] == "Drop 2" and lost[0]["minutes"] == 206)
         Miner._check_losses(keeper)
         check("двічі те саме не пишемо", len(book.entries(kind="lost")) == 1)
+        # Перезапуск: 31.12 ті самі три дропи «згоріли» п'ять разів за день.
+        reborn = history_module.History(book.path)
+        after = miner_stub(campaigns=[burnt], history=reborn,
+                           _loss_told=reborn.losses_told(), _confirmed_drops=set)
+        Miner._check_losses(after)
+        check("після перезапуску згоріле не повторюється",
+              len(book.entries(kind="lost")) == 1)
+        calm = history_module.History(Path(room) / "confirmed.jsonl")
+        Miner._check_losses(miner_stub(campaigns=[burnt], history=calm,
+                                       _loss_told=set(), _confirmed_drops=lambda: {"d1"}))
+        check("підтверджену видачу не звемо згорілою", calm.entries(kind="lost") == [])
         check("звіт називає ціну", "206" in book.summary(90))
 
         # Тижневий підсумок мовчить на першому запуску.

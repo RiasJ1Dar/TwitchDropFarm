@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import tempfile
 import types
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from core.api import ApiError
 from core.config import Stage
+from core.history import History
 from core.model import Campaign
 from tests.core_cases.support import check, miner
 
@@ -236,3 +240,65 @@ def claim_retry_checks() -> None:
               and len(claimed) == before_events)
 
     asyncio.run(run())
+
+
+def claim_told_once_checks() -> None:
+    """Twitch підтвердив видачу, але інвентар знову віддає дроп незабраним."""
+    body = {
+        "id": "stuck-campaign", "name": "Stuck", "status": "ACTIVE",
+        "game": {"id": "1", "name": "Game"}, "self": {"isAccountConnected": True},
+        "startAt": "2020-01-01T00:00:00Z", "endAt": "2099-01-01T00:00:00Z",
+        "timeBasedDrops": [{
+            "id": "stuck-drop", "name": "Stuck drop", "requiredMinutesWatched": 30,
+            "startAt": "2020-01-01T00:00:00Z", "endAt": "2099-01-01T00:00:00Z",
+            "preconditionDrops": None,
+            "self": {"isClaimed": False, "currentMinutesWatched": 30,
+                     "dropInstanceID": "instance"},
+            "benefitEdges": [{"benefit": {"id": "stuck-benefit", "name": "Reward",
+                                         "distributionType": "DIRECT_ENTITLEMENT"}}],
+        }],
+    }
+
+    with tempfile.TemporaryDirectory() as room:
+        path = Path(room) / "history.jsonl"
+
+        def launch(account):
+            """Новий запуск програми з тією самою історією."""
+            twitch = miner()
+            twitch.identity.user_id = account
+            twitch.history = History(path)
+            twitch._rewards_told = twitch.history.rewards_told()
+            twitch.history.attach(twitch.events)
+            twitch.asked = 0
+
+            async def graphql(_payload):
+                twitch.asked += 1
+                return {"data": {"claimDropRewards": {"status": "ELIGIBLE_FOR_ALL"}}}
+
+            twitch.graphql = graphql
+            return twitch
+
+        def reload(twitch):
+            drop = Campaign(twitch, deepcopy(body), {}).drops["stuck-drop"]
+            return asyncio.run(drop.take())
+
+        def told(kind):
+            return len(History(path).entries(kind=kind))
+
+        first = launch(1)
+        check("перша видача сказана", reload(first) and told("drop") == 1)
+        check("завершення кампанії сказане", told("campaign") == 1)
+        check("повторне читання інвентаря мовчить",
+              reload(first) and told("drop") == 1 and told("campaign") == 1)
+        check("але видачу в Twitch просимо щоразу", first.asked == 2, str(first.asked))
+        check("підтверджений дроп відомий", "stuck-drop" in first._confirmed_drops())
+        check("після перезапуску теж мовчить",
+              reload(launch(1)) and told("drop") == 1 and told("campaign") == 1)
+        check("інший акаунт дізнається про свою нагороду",
+              reload(launch(2)) and told("drop") == 2 and told("campaign") == 2)
+
+        # Записи старих версій не мають id — вони не мають нічого заглушити.
+        path.write_text(json.dumps({"at": "2026-12-31T14:11:07+00:00", "kind": "drop",
+                                    "game": "Game", "drop": "Stuck drop"}) + "\n",
+                        encoding="utf-8")
+        check("запис без id не ламає пам'ять", History(path).rewards_told() == set())

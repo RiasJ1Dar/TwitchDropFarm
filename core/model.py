@@ -20,6 +20,7 @@ from functools import cached_property
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from core import protocol
+from core.config import TRACE
 from core.toolbox import Game, parse_timestamp
 
 if TYPE_CHECKING:
@@ -284,17 +285,18 @@ class Drop:
                 protocol.CLAIM_DROP(input={"dropInstanceID": self.claim_id})
             )
             body = answer["data"]
-            accepted = (
-                not body.get("errors")
-                and (result := body.get("claimDropRewards"))
-                and result["status"] in ("ELIGIBLE_FOR_ALL", "DROP_INSTANCE_ALREADY_CLAIMED")
-            )
+            result = body.get("claimDropRewards") or {}
+            status = result.get("status")
+            accepted = not body.get("errors") and status in (
+                "ELIGIBLE_FOR_ALL", "DROP_INSTANCE_ALREADY_CLAIMED")
         except Exception:
             log.exception(f"Не вдалося забрати дроп {self.id}")
             return False
         if not accepted:
-            log.error(f"Twitch не підтвердив видачу дропа {self.id}")
+            log.error(f"Twitch не підтвердив видачу дропа {self.id}: {status}")
             return False
+        # Саме статус відрізняє нову видачу від «уже забрано».
+        log.log(TRACE, f"Відповідь Twitch на видачу «{self.name}»: {status}")
 
         self.taken = True
         self.counted_minutes = self.required_minutes

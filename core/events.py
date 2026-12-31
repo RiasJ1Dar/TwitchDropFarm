@@ -128,12 +128,17 @@ class DropClaimed(Event):
     drop_name: str
     game: str
     rewards: str
+    # для історії: за ними після перезапуску видно, що про це вже казали
+    drop_id: str = ""
+    account: int = 0
 
 
 @dataclass(frozen=True)
 class CampaignFinished(Event):
     campaign_name: str
     game: str
+    campaign_id: str = ""
+    account: int = 0
 
 
 @dataclass(frozen=True)

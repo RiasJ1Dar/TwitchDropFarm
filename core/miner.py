@@ -223,12 +223,15 @@ class Miner:
         self.seen = SeenCampaigns(SEEN_CAMPAIGNS_FILE)
         # Відстеження стану кампаній, дедлайнів, зв'язків та втрат
         self.tracker = CampaignTracker(
-            risk_reported=self.history.campaigns_warned(), link_state_dir=STATE_DIR,
+            risk_reported=self.history.campaigns_warned(),
+            loss_told=self.history.losses_told(), link_state_dir=STATE_DIR,
             account_id=lambda: self.identity.user_id,
         )
         self._risk_reported: set[str] = self.tracker.risk_reported
         self._link_told: set[str] = self.tracker.link_told
         self._loss_told: set[str] = self.tracker.loss_told
+        # видачі й завершені кампанії, про які вже сказали: (акаунт, id)
+        self._rewards_told: set[tuple[int, str]] = self.history.rewards_told()
         self._hint_told: set[str] = self.tracker.hint_told
         # канали, про які вже сказали «Twitch не нараховує тут жодному дропу»
         self._no_drop_told: set[str] = set()
@@ -419,20 +422,44 @@ class Miner:
             campaign=drop.campaign.name.strip(),
         ))
 
+    def _first_time(self, item_id: str) -> bool:
+        """True, якщо цьому акаунту про нагороду чи кампанію ще не казали."""
+        key = (self.identity.user_id, item_id)
+        if key in self._rewards_told:
+            return False
+        self._rewards_told.add(key)
+        return True
+
+    def _confirmed_drops(self) -> set[str]:
+        account = self.identity.user_id
+        return {item for owner, item in self._rewards_told if owner == account}
+
     def drop_claimed(self, drop: Drop) -> None:
         campaign = drop.campaign
-        self.events.emit(DropClaimed(
-            drop_name=drop.name,
-            game=campaign.game.name,
-            rewards=drop.rewards_text(),
-        ))
-        self.say(t("say_claimed", rewards=drop.rewards_text(),
-                   game=campaign.game.name, taken=campaign.taken_count,
-                   total=campaign.total))
-        if campaign.everything_taken and campaign.mark_reported_done():
-            self.events.emit(
-                CampaignFinished(campaign_name=campaign.name, game=campaign.game.name)
-            )
+        # ⚠️ 31.12 Twitch підтверджував видачу Marvel Rivals, а інвентар і далі
+        # віддавав `isClaimed: false`. Кожне перечитування забирало ту саму
+        # нагороду знову — з повідомленням і записом в історію. Просити видачу
+        # повторно не шкодить, казати про неї повторно — ні до чого.
+        if self._first_time(drop.id):
+            self.events.emit(DropClaimed(
+                drop_name=drop.name,
+                game=campaign.game.name,
+                rewards=drop.rewards_text(),
+                drop_id=drop.id,
+                account=self.identity.user_id,
+            ))
+            self.say(t("say_claimed", rewards=drop.rewards_text(),
+                       game=campaign.game.name, taken=campaign.taken_count,
+                       total=campaign.total))
+        else:
+            log.log(TRACE, f"Інвентар знову показав незабраним «{drop.name}» "
+                           f"({campaign.game.name}), хоча видачу вже підтверджено")
+        if (campaign.everything_taken and campaign.mark_reported_done()
+                and self._first_time(campaign.id)):
+            self.events.emit(CampaignFinished(
+                campaign_name=campaign.name, game=campaign.game.name,
+                campaign_id=campaign.id, account=self.identity.user_id,
+            ))
 
 
     # ---- зворотні виклики каналів
@@ -519,7 +546,7 @@ class Miner:
     def _check_losses(self) -> None:
         tracker = getattr(self, "tracker", None)
         told = tracker.loss_told if tracker is not None else getattr(self, "_loss_told", set())
-        check_losses(self.campaigns, self.history, told)
+        check_losses(self.campaigns, self.history, told, self._confirmed_drops())
 
     def _check_links(self) -> None:
         tracker = getattr(self, "tracker", None)

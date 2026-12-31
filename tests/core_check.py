@@ -20,7 +20,10 @@ GROUPS = {
         "growing_checks",
         "parallel_watch_checks",
     ],
-    "completion": ["claim_checks", "completed_drop_checks", "claim_retry_checks"],
+    "completion": [
+        "claim_checks", "completed_drop_checks", "claim_retry_checks",
+        "claim_told_once_checks",
+    ],
     "campaigns": ["deadline_checks", "watchlist_checks", "model_cache_checks", "selection_checks"],
     "link_alerts": ["link_alerts_checks"],
     "selection": ["pure_selection_checks"],

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -205,8 +205,13 @@ def check_losses(
     campaigns: Sequence[Any],
     history: History | Any,
     told: set[str],
+    confirmed: Collection[str] = (),
 ) -> None:
-    """Записує дропи, які згоріли з уже намайненими хвилинами."""
+    """Записує дропи, які згоріли з уже намайненими хвилинами.
+
+    `confirmed` — дропи, видачу яких Twitch підтвердив. Інвентар може й далі
+    показувати їх незабраними, але «згоріло без нагороди» про них — неправда.
+    """
     for campaign in campaigns:
         if not campaign.over:
             continue
@@ -216,9 +221,12 @@ def check_losses(
                 continue
             if drop.taken or drop.minutes <= 0 or drop.required_minutes <= 0:
                 continue
+            if drop.id in confirmed:
+                continue
             told.add(key)
             history.record(
                 "lost",
+                id=key,
                 game=campaign.game.name,
                 campaign=campaign.name.strip(),
                 drop=drop.name,
@@ -304,11 +312,12 @@ class CampaignTracker:
     """Відстеження стану, дедлайнів, зв'язків та втрат кампаній."""
 
     def __init__(self, risk_reported: set[str] | None = None, *,
+                 loss_told: set[str] | None = None,
                  link_state_dir: Path | None = None,
                  account_id: Callable[[], int] = lambda: 0) -> None:
         self.risk_reported: set[str] = risk_reported if risk_reported is not None else set()
         self.link_told: set[str] = set()
-        self.loss_told: set[str] = set()
+        self.loss_told: set[str] = loss_told if loss_told is not None else set()
         self.hint_told: set[str] = set()
         self._link_state_dir = link_state_dir
         self._account_id = account_id
@@ -375,8 +384,9 @@ class CampaignTracker:
         if path is not None and (self.link_told != before or self._link_dirty):
             self._link_dirty = not self._save_link_marks(path)
 
-    def check_losses(self, campaigns: Sequence[Any], history: History | Any) -> None:
-        check_losses(campaigns, history, self.loss_told)
+    def check_losses(self, campaigns: Sequence[Any], history: History | Any,
+                     confirmed: Collection[str] = ()) -> None:
+        check_losses(campaigns, history, self.loss_told, confirmed)
 
     def check_link_hints(
         self,

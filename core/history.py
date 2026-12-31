@@ -50,10 +50,12 @@ class History:
 
     def _on_event(self, event: Event) -> None:
         if isinstance(event, DropClaimed):
-            self.record("drop", game=event.game, drop=event.drop_name,
+            self.record("drop", id=event.drop_id, account=event.account,
+                        game=event.game, drop=event.drop_name,
                         rewards=event.rewards)
         elif isinstance(event, CampaignFinished):
-            self.record("campaign", game=event.game, campaign=event.campaign_name)
+            self.record("campaign", id=event.campaign_id, account=event.account,
+                        game=event.game, campaign=event.campaign_name)
         elif isinstance(event, DeadlineRisk):
             for item in event.campaigns:
                 self.record("risk", id=item.id, game=item.game, campaign=item.name,
@@ -139,6 +141,26 @@ class History:
         """
         return {
             entry["id"] for entry in self.entries(kind="risk")
+            if isinstance(entry.get("id"), str)
+        }
+
+    def rewards_told(self) -> set[tuple[int, str]]:
+        """Видачі й завершені кампанії, про які вже сказали: (акаунт, id).
+
+        Акаунт потрібен, бо id дропа в усіх однаковий: без нього другий акаунт
+        на цьому ж комп'ютері не дізнався б про власну нагороду.
+        """
+        return {
+            (entry.get("account", 0), entry["id"]) for entry in self.entries()
+            if entry.get("kind") in ("drop", "campaign")
+            and isinstance(entry.get("id"), str) and entry["id"]
+            and isinstance(entry.get("account", 0), int)
+        }
+
+    def losses_told(self) -> set[str]:
+        """Згорілі дропи, вже занесені в історію."""
+        return {
+            entry["id"] for entry in self.entries(kind="lost")
             if isinstance(entry.get("id"), str)
         }
 
