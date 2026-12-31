@@ -18,7 +18,7 @@ daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
 
 ![Programmfenster](docs/window.en.png)
 
-*Das Fenster der Version 1.4, die gerade vorbereitet wird. Beispieldaten.*
+*Das Fenster der Version 1.4. Beispieldaten.*
 
 ## Was es kann
 
@@ -37,6 +37,8 @@ daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
 - **Infobereich**: minimieren, Benachrichtigungen, Start im Hintergrund.
 - **Telegram-Bot**: Status, Inventar, Kampagnen, Pause/Fortsetzen, Kanalwechsel,
   Prioritäten verwalten, vollständiger Neustart — per Schaltfläche oder Befehl.
+- **Android-App** (ab 1.4): Status, Pause, Kanäle und Zeitplan vom Handy aus, ohne
+  Router-Einrichtung. [Installieren und koppeln (Englisch)](docs/phone.en.md).
 - **Zwei Computer, ein Konto** (ab 1.4): Die Kopien stimmen sich über denselben
   Telegram-Bot ab, und nur eine farmt. Der Hauptcomputer lässt sich in den
   Einstellungen markieren — der andere arbeitet dann nur, wenn dieser offline ist.
@@ -59,16 +61,17 @@ daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
 - Python 3.10+ — Quelltext oder Binary bauen
 - Edge, Chrome oder Chromium — nur für die erste Anmeldung
 
-## Download (v1.3.2)
+## Download (v1.4)
 
-Release: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
+Release: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
 
 | Plattform | Datei |
 |---|---|
-| Windows — Installationsprogramm | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (Auto-Update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
+| Windows — Installationsprogramm | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (Auto-Update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
 
 `manifest.json` nur für Windows-Auto-Update. Linux/macOS ohne Auto-Update. Autostart manuell: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 

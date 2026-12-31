@@ -217,6 +217,9 @@ class GUI(
         custom = {**chosen, **read_overrides(THEME_FILE, allowed)}
         self.palette = blended(base, custom)
         self.cards = blended(cards, custom)
+        if self.web_panel is not None:
+            # Панель на телефоні — у тих самих кольорах, що й вікно.
+            self.web_panel.state.palette = {**self.palette, **self.cards}
 
     @staticmethod
     def builtin_dark() -> dict[str, str]:

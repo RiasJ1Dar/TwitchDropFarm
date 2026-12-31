@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Paramètres</string>
     <string name="forget">Oublier la connexion</string>
     <string name="searching">Connexion au mineur…</string>
     <string name="storage_error">Stockage sécurisé indisponible. Associez à nouveau le téléphone.</string>

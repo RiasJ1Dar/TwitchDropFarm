@@ -32,6 +32,7 @@ GROUPS = {
     "session": ["session_checks"],
     "schedule": ["schedule_checks"],
     "remote": ["remote_checks"],
+    "panel_state": ["panel_state_checks"],
     "pairing": ["pairing_checks", "relay_checks"],
     "tunnel_failure": ["tunnel_failure_checks"],
     "tunnel": ["tunnel_checks"],

@@ -69,6 +69,22 @@ def campaign_snapshot(c: Campaign) -> CampaignSnapshot:
     )
 
 
+# Групи фільтра в порядку показу. У тому ж порядку сортується «Усі»: спершу
+# те, що фармиться, наприкінці — те, що вже нічого не змінить.
+GROUPS = ("farm", "soon", "done", "unlinked", "past")
+
+
+def group_of(campaign: CampaignSnapshot) -> str:
+    """До якої групи належить кампанія. Рівно одна, щоб числа сходились."""
+    if campaign.expired:
+        return "past"
+    if campaign.total_drops and campaign.claimed_drops >= campaign.total_drops:
+        return "done"
+    if not campaign.linked:
+        return "unlinked"
+    return "soon" if campaign.upcoming else "farm"
+
+
 def needs_rescue(campaign: Any) -> bool:
     """Чи горить кампанія, у яку вже вкладено години.
 

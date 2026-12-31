@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Ajustes</string>
     <string name="forget">Olvidar conexión</string>
     <string name="searching">Conectando al minero…</string>
     <string name="storage_error">Almacenamiento seguro no disponible. Vuelve a vincular el teléfono.</string>

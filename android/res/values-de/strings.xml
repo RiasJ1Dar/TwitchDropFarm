@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Einstellungen</string>
     <string name="forget">Verbindung vergessen</string>
     <string name="searching">Verbindung zum Miner…</string>
     <string name="storage_error">Sicherer Speicher nicht verfügbar. Telefon erneut koppeln.</string>

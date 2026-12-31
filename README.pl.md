@@ -18,7 +18,7 @@ Logowanie przez Edge, Chrome lub Chromium. Autoaktualizacja tylko dla Windows `.
 
 ![Okno programu](docs/window.en.png)
 
-*Okno wersji 1.4, która jest przygotowywana. Dane przykładowe.*
+*Okno wersji 1.4. Dane przykładowe.*
 
 ## Co potrafi
 
@@ -37,6 +37,8 @@ Logowanie przez Edge, Chrome lub Chromium. Autoaktualizacja tylko dla Windows `.
 - **Zasobnik systemowy**: minimalizacja, powiadomienia, start w tle.
 - **Bot Telegrama**: stan, ekwipunek, kampanie, pauza/wznowienie, zmiana kanału,
   zarządzanie priorytetami, pełny restart — przyciskami albo poleceniami.
+- **Aplikacja na Androida** (od 1.4): stan, pauza, kanały i harmonogram z telefonu, bez
+  konfiguracji routera. [Instalacja i parowanie (po angielsku)](docs/phone.en.md).
 - **Dwa komputery, jedno konto** (od 1.4): kopie programu dogadują się przez tego samego
   bota Telegrama i farmi tylko jedna. Główny komputer można zaznaczyć w
   ustawieniach — drugi działa wtedy tylko, gdy główny jest offline.
@@ -57,16 +59,17 @@ Logowanie przez Edge, Chrome lub Chromium. Autoaktualizacja tylko dla Windows `.
 - Python 3.10+ — źródła lub budowa binarki
 - Edge, Chrome lub Chromium — tylko do pierwszego logowania
 
-## Pobieranie (v1.3.2)
+## Pobieranie (v1.4)
 
-Release: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
+Release: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
 
 | Platforma | Plik |
 |---|---|
-| Windows — instalator | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (autoaktualizacja) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
+| Windows — instalator | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (autoaktualizacja) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
 
 `manifest.json` tylko do autoaktualizacji Windows. Linux/macOS bez autoaktualizacji. Autostart ręcznie: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 

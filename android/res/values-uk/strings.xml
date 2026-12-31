@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Налаштування</string>
     <string name="forget">Забути підключення</string>
     <string name="searching">Підключення до майнера…</string>
     <string name="storage_error">Захищене сховище недоступне. Потрібне повторне прив’язування.</string>

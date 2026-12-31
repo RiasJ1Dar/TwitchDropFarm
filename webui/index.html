@@ -2,90 +2,104 @@
 <html lang="uk">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0f0e14">
   <title>Twitch Drop Farm</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="shell">
-    <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M5 4h22v18l-7 6h-7l-4 3v-3H5V4zm5 5v13h11l3-3V9H10zm4 3h3v7h-3v-7zm6 0h3v7h-3v-7z"/></svg><div><strong>Twitch Drop Farm</strong><span id="version"></span></div></div>
-    <button id="logout" class="quiet" data-i18n="panel_disconnect" hidden>Вийти</button>
+  <header>
+    <div class="bar">
+      <svg class="logo" aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M5 4h22v18l-7 6h-7l-4 3v-3H5V4zm5 5v13h11l3-3V9H10zm4 3h3v7h-3v-7zm6 0h3v7h-3v-7z"/></svg>
+      <div class="brand"><strong>Twitch Drop Farm</strong><span id="version"></span></div>
+      <span id="badge" class="badge" role="status" hidden><i aria-hidden="true"></i><span id="badge-text"></span></span>
+    </div>
   </header>
-  <main class="shell">
-    <section id="login" class="card login">
-      <span class="eyebrow">Twitch Drop Farm</span>
+  <main>
+    <section id="login" class="card login" hidden>
       <h1 data-i18n="panel_title">Панель керування</h1>
       <form id="pair-form">
         <label for="code" data-i18n="panel_code">Код із програми на ПК</label>
         <input id="code" type="password" maxlength="128" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required>
-        <button class="primary" type="submit" data-i18n="panel_connect">Підключитися</button>
+        <button class="primary wide" type="submit" data-i18n="panel_connect">Підключитися</button>
       </form>
       <p id="login-error" class="message" role="alert"></p>
     </section>
     <div id="app" hidden>
-      <div id="connection" class="notice" role="status" hidden></div>
-      <nav aria-label="Navigation">
-        <button class="tab selected" data-tab="overview" data-i18n="panel_channel">Перегляд</button>
-        <button class="tab" data-tab="inventory" data-i18n="tab_inventory">Інвентар</button>
-        <button class="tab" data-tab="settings" data-i18n="panel_settings">Налаштування</button>
-        <button class="tab" data-tab="logs" data-i18n="panel_logs">Журнал</button>
+      <nav aria-label="Twitch Drop Farm">
+        <button class="tab selected" data-tab="overview" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg><span data-i18n="tab_mining">Майнінг</span></button>
+        <button class="tab" data-tab="inventory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M12 6S9 2 7.500 3.500 9 6 12 6s6-1 4.500-2.500S12 6 12 6z"/></svg><span data-i18n="tab_inventory">Інвентар</span></button>
+        <button class="tab" data-tab="logs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-i18n="log">Журнал</span></button>
+        <button class="tab" data-tab="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 4.500v5M9 14.500v5"/></svg><span data-i18n="tab_settings">Налаштування</span></button>
       </nav>
-      <section id="overview" class="tab-page">
-        <div class="grid">
-          <article class="card watching">
-            <div class="card-top"><span class="eyebrow" data-i18n="panel_channel">Перегляд</span><span id="badge" class="badge"></span></div>
-            <h1 id="channel-name"></h1><p id="channel-game" class="muted"></p>
-            <p id="stream-title"></p>
-            <div class="reward"><strong id="drop-name"></strong><span id="drop-minutes" class="numeric"></span></div>
-            <progress id="progress" max="100" value="0" aria-label="Progress"></progress>
+      <div id="connection" class="notice" role="status" hidden></div>
+      <section id="overview" class="tab-page grid">
+        <div class="stack">
+          <article class="card hero">
+            <h2 class="eyebrow" data-i18n="farming_now">Зараз фармимо</h2>
+            <h1 id="drop-name"></h1>
+            <p id="drop-where" class="muted"></p>
+            <div id="drop-numbers">
+              <div class="figures"><strong id="drop-left"></strong><span id="drop-eta" class="muted"></span></div>
+              <div id="progress" class="track big" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="fill"></div></div>
+              <div class="under muted"><span id="drop-minutes"></span><span id="drop-percent"></span></div>
+            </div>
+            <div id="others" class="muted"></div>
+            <div class="channel"><strong id="channel-name"></strong><span id="stream-title" class="muted"></span></div>
             <p id="status" class="muted"></p>
           </article>
-          <article class="card controls">
-            <h2 data-i18n="panel_title">Керування</h2>
+          <article class="card">
             <div class="button-row">
-              <button id="pause" class="primary" data-command="pause" data-i18n="pause">Призупинити</button>
-              <button id="resume" data-command="resume" data-i18n="resume">Продовжити</button>
+              <button id="toggle" class="primary" type="button"></button>
+              <button id="reload" type="button" data-i18n="panel_reload">Оновити інвентар</button>
             </div>
-            <button data-command="reload" data-i18n="panel_reload">Перечитати інвентар</button>
             <form id="switch-form">
               <label for="switch-channel" data-i18n="panel_switch">Перемкнути канал</label>
-              <input id="switch-channel" maxlength="100" autocomplete="off" spellcheck="false">
-              <button type="submit" data-i18n="panel_switch">Перемкнути канал</button>
+              <div class="inline">
+                <input id="switch-channel" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+                <button type="submit" id="switch-go"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+              </div>
             </form>
             <p id="command-message" class="message" role="status"></p>
           </article>
         </div>
+        <div class="stack">
+          <article class="card"><h2 class="eyebrow" data-i18n="soon_title">Ось-ось заберемо</h2><div id="soon"></div></article>
+          <article class="card"><h2 class="eyebrow" data-i18n="ending_title">Скоро завершаться</h2><div id="ending"></div></article>
+        </div>
       </section>
       <section id="inventory" class="tab-page" hidden>
-        <h1 data-i18n="tab_inventory">Інвентар</h1>
+        <div id="groups" class="chips" role="group"></div>
         <div id="campaigns" class="campaign-grid"></div>
-        <h2 data-i18n="panel_history">Отримані нагороди</h2>
-        <div id="history" class="card entries"></div>
+      </section>
+      <section id="logs" class="tab-page grid" hidden>
+        <article class="card"><div class="card-top"><h2 class="eyebrow" data-i18n="log">Журнал</h2><span id="claimed" class="good"></span></div><div id="log-list" class="entries"></div></article>
+        <article class="card"><h2 class="eyebrow" data-i18n="panel_history">Отримані нагороди</h2><div id="history" class="entries"></div></article>
       </section>
       <section id="settings" class="tab-page" hidden>
         <form id="preferences-form">
           <div class="grid">
             <article class="card">
-              <h2 data-i18n="schedule_title">Розклад фарму</h2>
-              <label class="check"><input id="schedule-enabled" type="checkbox"><span data-i18n="schedule_enabled">Фармити за розкладом</span></label>
+              <label class="check"><span data-i18n="schedule_enabled">Фармити за розкладом</span><input id="schedule-enabled" type="checkbox" class="switch"></label>
               <div id="weekdays" class="weekdays"></div>
               <div class="time-grid"><label><span data-i18n="schedule_start">Початок</span><input id="schedule-start" type="time" required></label><label><span data-i18n="schedule_end">Кінець</span><input id="schedule-end" type="time" required></label></div>
-              <p class="muted" data-i18n="panel_schedule_hint"></p>
+              <p class="muted small" data-i18n="panel_schedule_hint"></p>
             </article>
             <article class="card">
-              <h2 data-i18n="idle_title">Режим простою</h2>
-              <label class="check"><input id="idle-enabled" type="checkbox"><span data-i18n="idle_enabled">Дивитися вибрані канали</span></label>
-              <label for="idle-channels" data-i18n="idle_hint">Логіни каналів у порядку пріоритету</label>
-              <textarea id="idle-channels" rows="5" spellcheck="false"></textarea>
+              <label class="check"><span data-i18n="idle_enabled">Дивитися вибрані канали</span><input id="idle-enabled" type="checkbox" class="switch"></label>
+              <label for="idle-channels" class="muted small" data-i18n="idle_hint">Логіни каналів у порядку пріоритету</label>
+              <textarea id="idle-channels" rows="4" autocapitalize="none" spellcheck="false"></textarea>
             </article>
           </div>
-          <div class="save-row"><button class="primary" type="submit" data-i18n="panel_save">Зберегти</button><span id="preferences-message" class="message" role="status"></span></div>
+          <button class="primary wide" type="submit" data-i18n="panel_save">Зберегти</button>
+          <p id="preferences-message" class="message" role="status"></p>
         </form>
+        <a id="setup" class="button wide" href="tdfremote://setup" data-i18n="panel_connection" hidden>З’єднання з ПК</a>
+        <button id="logout" class="wide" type="button" data-i18n="panel_disconnect">Вийти</button>
       </section>
-      <section id="logs" class="tab-page" hidden><h1 data-i18n="panel_logs">Журнал</h1><div id="log-list" class="card entries"></div></section>
-      <footer><span id="updated"></span><span class="muted">Twitch Drop Farm</span></footer>
+      <footer id="updated" class="muted"></footer>
     </div>
   </main>
 </body>

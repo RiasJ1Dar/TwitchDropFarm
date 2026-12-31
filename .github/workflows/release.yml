@@ -206,6 +206,8 @@ jobs:
               label = labels.get(asset["name"])
               if asset["name"].startswith("TwitchDropFarm-Setup-"):
                   label = "Windows — установник"
+              if asset["name"].startswith("TwitchDropFarm-Remote-") and asset["name"].endswith(".apk"):
+                  label = "Android — керування з телефона"
               if not label:
                   continue
               subprocess.check_call([

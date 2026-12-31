@@ -16,7 +16,7 @@
 
 ![程序窗口](docs/window.en.png)
 
-*1.4 版的窗口，该版本正在准备发布。图中为示例数据。*
+*1.4 版的窗口。图中为示例数据。*
 
 ## 功能
 
@@ -30,6 +30,8 @@
 - **系统托盘**：最小化、通知、后台启动。
 - **Telegram 机器人**：状态、库存、活动、暂停/继续、切换频道、管理优先级、完全重启——用
   按钮或命令都行。
+- **Android 应用**（1.4 起）：在手机上查看状态、暂停、切换频道和设置时间表，无需配置路由器。
+  [安装与配对（英文）](docs/phone.en.md)。
 - **两台电脑共用一个账号**（1.4 起）：各个程序通过同一个 Telegram 机器人协调，只有一个在挖取。
   可以在设置中标记主电脑，这样另一台只在主电脑离线时工作。
 - **挖取时间表和空闲模式**（1.4 起）：设定挖取时段，以及没有掉落时观看的频道。
@@ -47,16 +49,17 @@
 - Python 3.10+ —— 从源码运行或构建二进制
 - Edge、Chrome 或 Chromium —— 仅用于首次登录
 
-## 下载（v1.3.2）
+## 下载（v1.4）
 
-发布页：[v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2)。
+发布页：[v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4)。
 
 | 平台 | 文件 |
 |---|---|
-| Windows — 安装程序 | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe)（自动更新） |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
+| Windows — 安装程序 | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe)（自动更新） |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
 
 `manifest.json` 仅用于 Windows 自动更新。Linux/macOS 无自动更新。手动开机启动见 [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)。
 

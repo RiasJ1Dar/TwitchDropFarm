@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">设置</string>
     <string name="forget">忘记连接</string>
     <string name="searching">正在连接矿工…</string>
     <string name="storage_error">安全存储不可用，请重新配对手机。</string>

@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Settings</string>
     <string name="forget">Forget connection</string>
     <string name="searching">Connecting to miner…</string>
     <string name="storage_error">Secure storage unavailable. Pair the phone again.</string>

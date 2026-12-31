@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 import customtkinter as ctk
 
+from core.campaigns import GROUPS, group_of
 from core.events import CampaignSnapshot, DropSnapshot, InventoryUpdated
 from core.i18n import t
 from gui.choice import Choice
@@ -31,22 +32,6 @@ CARD_GAP = 12
 CARD_RADIUS = 12
 # Скільки нагород показує одна картка.
 CARD_DROPS = 5
-
-# Групи фільтра в порядку показу. У тому ж порядку сортується «Усі»: спершу
-# те, що фармиться, наприкінці — те, що вже нічого не змінить.
-GROUPS = ("farm", "soon", "done", "unlinked", "past")
-
-
-def group_of(campaign: CampaignSnapshot) -> str:
-    """До якої групи належить кампанія. Рівно одна, щоб числа сходились."""
-    if campaign.expired:
-        return "past"
-    if campaign.total_drops and campaign.claimed_drops >= campaign.total_drops:
-        return "done"
-    if not campaign.linked:
-        return "unlinked"
-    return "soon" if campaign.upcoming else "farm"
-
 
 def visible_drops(drops: tuple[DropSnapshot, ...],
                   limit: int = CARD_DROPS) -> tuple[DropSnapshot, ...]:

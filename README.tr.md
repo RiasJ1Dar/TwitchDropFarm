@@ -18,7 +18,7 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 
 ![Program penceresi](docs/window.en.png)
 
-*Hazırlanmakta olan 1.4 sürümünün penceresi. Veriler örnektir.*
+*1.4 sürümünün penceresi. Veriler örnektir.*
 
 ## Neler yapar
 
@@ -37,6 +37,8 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - **Sistem tepsisi**: küçültme, bildirimler, arka planda başlatma.
 - **Telegram botu**: durum, envanter, kampanyalar, duraklat/devam et, kanal
   değiştirme, öncelik yönetimi, tam yeniden başlatma — düğmelerle veya komutlarla.
+- **Android uygulaması** (1.4'ten itibaren): durum, duraklatma, kanallar ve zaman
+  çizelgesi telefondan, yönlendirici ayarı olmadan. [Kurulum ve eşleştirme (İngilizce)](docs/phone.en.md).
 - **İki bilgisayar, tek hesap** (1.4'ten itibaren): kopyalar aynı Telegram botu üzerinden
   anlaşır ve yalnızca biri farmlar. Ana bilgisayarı ayarlardan işaretleyebilirsiniz;
   diğeri yalnızca ana bilgisayar çevrimdışıyken çalışır.
@@ -57,16 +59,17 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - Python 3.10+ — kaynak veya ikili derleme
 - Edge, Chrome veya Chromium — yalnızca ilk giriş için
 
-## İndirme (v1.3.2)
+## İndirme (v1.4)
 
-Sürüm: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
+Sürüm: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
 
 | Platform | Dosya |
 |---|---|
-| Windows — yükleyici | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (otomatik güncelleme) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
+| Windows — yükleyici | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (otomatik güncelleme) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
 
 `manifest.json` yalnızca Windows otomatik güncellemesi içindir. Linux/macOS’ta otomatik güncelleme yok. Elle otomatik başlatma: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 

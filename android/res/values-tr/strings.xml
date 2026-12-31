@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Ayarlar</string>
     <string name="forget">Bağlantıyı unut</string>
     <string name="searching">Madenciye bağlanılıyor…</string>
     <string name="storage_error">Güvenli depolama kullanılamıyor. Telefonu yeniden eşleştirin.</string>

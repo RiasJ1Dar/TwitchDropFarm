@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Ustawienia</string>
     <string name="forget">Zapomnij połączenie</string>
     <string name="searching">Łączenie z minerem…</string>
     <string name="storage_error">Bezpieczny magazyn niedostępny. Połącz telefon ponownie.</string>

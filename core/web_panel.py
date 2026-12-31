@@ -18,10 +18,21 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
+from core.campaigns import GROUPS, campaign_snapshot, group_of
 from core.config import APP_DIR, STATE_DIR, VERSION
 from core.device_pairing import DevicePairing
 from core.device_relay import DeviceRelay
-from core.events import Command, CommandType, DropClaimed, Event, StatusChanged
+from core.events import (
+    Command,
+    CommandType,
+    DropClaimed,
+    DropProgress,
+    Event,
+    ProgressStalled,
+    StatusChanged,
+    WatchingChanged,
+    WatchUncounted,
+)
 from core.i18n import t
 from core.idle import normalize_channels
 from core.schedule import FarmSchedule
@@ -29,6 +40,7 @@ from core.tunnel import QuickTunnel
 
 if TYPE_CHECKING:
     from core.client import MinerClient
+    from core.model import Campaign
     from core.settings import WebPanelConfig
 
 log = logging.getLogger("TwitchDrops")
@@ -78,6 +90,17 @@ LABELS: tuple[str, ...] = (
     "tab_inventory",
 )
 LABELS += ("panel_reload", "panel_rate_limit", "panel_bad_settings", "panel_schedule_hint")
+# Ті самі слова, що й у вікні програми: панель показує те саме.
+LABELS += (
+    "tab_mining", "tab_settings", "log", "panel_connection", "farming_now", "drop_unknown",
+    "no_game", "farm_going", "farm_stalled", "farm_uncounted", "farm_paused", "farm_idle",
+    "eta_at", "inv_min", "minutes_left_short", "hours_left_short", "hours_minutes_short",
+    "days_left_short", "growing_line", "growing_more", "soon_title", "ending_title",
+    "soon_empty", "claimed_today", "inv_past", "inv_done", "inv_soon", "inv_group_all",
+    *(f"inv_group_{name}" for name in GROUPS),
+)
+# Скільки дроп лишається «зараз фармимо» без нового прогресу — як у вікні.
+GROWING_WINDOW = 3 * 60
 
 
 class PanelState:
@@ -87,6 +110,10 @@ class PanelState:
         self.client = client
         self.status = ""
         self.logs: deque[dict[str, str]] = deque(maxlen=100)
+        self.farm = "idle"
+        self.growing: dict[str, tuple[float, DropProgress]] = {}
+        # Кольори вікна; без вікна (консоль, сервер) панель має власні.
+        self.palette: dict[str, str] = {}
         self.rewards = [
             dict(row) for row in client.history.entries()[-100:] if row.get("kind") == "drop"
         ]
@@ -95,8 +122,26 @@ class PanelState:
         if isinstance(event, StatusChanged):
             self.status = event.text
             if not self.logs or self.logs[-1]["text"] != event.text:
-                self.logs.append({"at": event.at.astimezone().isoformat(), "text": event.text})
+                self._log(event, event.text)
+        elif isinstance(event, WatchingChanged):
+            self.farm = "going" if event.channel else "idle"
+            if event.channel is None or event.channel.idle:
+                self.growing.clear()
+        elif isinstance(event, DropProgress):
+            self.farm = "going"
+            self.growing[event.drop_name] = (monotonic(), event)
+        elif isinstance(event, ProgressStalled):
+            self.farm = "stalled"
+            why = (t("stall_else", name=event.counted_elsewhere)
+                   if event.counted_elsewhere else t("stall_manual"))
+            self._log(event, t("stall_log", minutes=event.minutes_without_progress,
+                               channel=event.channel_name, why=why), "err")
+        elif isinstance(event, WatchUncounted):
+            self.farm = "uncounted"
+            self._log(event, t("uncounted_log", channel=event.channel_name), "err")
         elif isinstance(event, DropClaimed):
+            self.growing.pop(event.drop_name, None)
+            self._log(event, t("claimed_log", rewards=event.rewards, game=event.game), "ok")
             self.rewards.append(
                 {
                     "at": event.at.astimezone().isoformat(),
@@ -106,6 +151,35 @@ class PanelState:
                 }
             )
             self.rewards = self.rewards[-100:]
+
+    def _log(self, event: Event, text: str, tone: str = "") -> None:
+        self.logs.append({"at": event.at.astimezone().isoformat(), "text": text, "tone": tone})
+
+    def _farm_state(self) -> str:
+        """Мітка вікна: чи є сенс, а не чим зайнятий цикл."""
+        if self.client.paused:
+            return "paused"
+        return self.farm if self.client.current_channel else "idle"
+
+    def _growing(self) -> list[dict[str, Any]]:
+        """Що справді просувається; найближче до завершення — першим."""
+        now = monotonic()
+        for name, (at, _event) in list(self.growing.items()):
+            if now - at > GROWING_WINDOW:
+                del self.growing[name]
+        rows = [event for _at, event in self.growing.values()]
+        rows.sort(key=lambda e: e.required_minutes - e.current_minutes)
+        return [
+            {"name": e.drop_name, "game": e.game, "campaign": e.campaign,
+             "minutes": e.current_minutes, "required": e.required_minutes}
+            for e in rows
+        ]
+
+    @staticmethod
+    def _standing(campaign: Campaign) -> dict[str, Any]:
+        view = campaign_snapshot(campaign)
+        return {"group": group_of(view), "active": view.active,
+                "taken": view.claimed_drops, "total": view.total_drops}
 
     def snapshot(self) -> dict[str, Any]:
         client = self.client
@@ -117,6 +191,7 @@ class PanelState:
                 "name": c.name,
                 "game": c.game.name,
                 "ends_at": c.closes_at.isoformat(),
+                **self._standing(c),
                 "drops": [
                     {
                         "name": d.name,
@@ -133,6 +208,10 @@ class PanelState:
             "version": VERSION,
             "at": datetime.now(timezone.utc).isoformat(),
             "status": self.status,
+            "farm": self._farm_state(),
+            "growing": self._growing(),
+            "palette": self.palette,
+            "rainbow": client.settings.progress_style == "rainbow",
             "paused": client.paused,
             "offline": client.offline,
             "idle": client.idle_viewing,

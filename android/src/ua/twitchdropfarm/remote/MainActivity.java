@@ -22,7 +22,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -48,38 +47,32 @@ public final class MainActivity extends Activity {
     private int generation;
     private final Runnable refresh = () -> { if (foreground && !editing) reconnect(); };
 
+    private static final int PAGE = Color.rgb(15,14,20), FIELD = Color.rgb(33,31,43),
+            TEXT = Color.rgb(237,235,245), MUTED = Color.rgb(165,161,184), ACCENT = Color.rgb(145,71,255);
+    private LinearLayout root;
+    private TextView header;
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         secureStore = new SecureStore(this);
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(17,16,21));
+        root.setBackgroundColor(PAGE);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
-                view.setPadding(dp(16)+bars.left, dp(8)+bars.top, dp(16)+bars.right, bars.bottom);
+                view.setPadding(side()+bars.left, bars.top, side()+bars.right, bars.bottom);
             } else {
-                view.setPadding(dp(16), insets.getSystemWindowInsetTop(), dp(16),
+                view.setPadding(side(), insets.getSystemWindowInsetTop(), side(),
                     insets.getSystemWindowInsetBottom());
             }
             return insets;
         });
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        TextView title = label(R.string.app_name);
-        title.setTextSize(18);
-        header.addView(title, new LinearLayout.LayoutParams(0,dp(56),1));
-        ImageButton change = new ImageButton(this);
-        change.setImageResource(R.drawable.ic_settings);
-        change.setContentDescription(getString(R.string.settings));
-        if (Build.VERSION.SDK_INT >= 26) change.setTooltipText(getString(R.string.settings));
-        android.util.TypedValue selectable = new android.util.TypedValue();
-        getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, selectable, true);
-        change.setBackgroundResource(selectable.resourceId);
-        change.setPadding(dp(12), dp(12), dp(12), dp(12));
-        change.setOnClickListener(view -> showSetup());
-        header.addView(change, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        header = label(R.string.app_name);
+        header.setTextSize(22);
+        header.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        header.setTextColor(TEXT);
+        header.setPadding(0, dp(20), 0, dp(8));
         root.addView(header);
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
@@ -97,15 +90,18 @@ public final class MainActivity extends Activity {
         form.addView(deviceName);
         pairButton = new Button(this);
         pairButton.setText(R.string.pair_connect);
+        dress(pairButton, ACCENT);
         pairButton.setOnClickListener(view -> pair());
-        form.addView(pairButton);
+        form.addView(pairButton, spaced());
         Button retry = new Button(this);
         retry.setText(R.string.retry_connection);
+        dress(retry, FIELD);
         retry.setOnClickListener(view -> reconnect());
-        form.addView(retry);
+        form.addView(retry, spaced());
         Button forget = new Button(this);
         forgetButton = forget;
         forget.setText(R.string.forget);
+        dress(forget, FIELD);
         forget.setOnClickListener(view -> {
             generation++;
             timer.removeCallbacks(refresh);
@@ -120,10 +116,10 @@ public final class MainActivity extends Activity {
             showSetup();
             error.setText(R.string.forgotten);
         });
-        form.addView(forget);
+        form.addView(forget, spaced());
         error = label(R.string.pair_hint);
         error.setText("");
-        error.setTextColor(Color.rgb(255,180,169));
+        error.setTextColor(Color.rgb(255,107,107));
         error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         form.addView(error);
         formHost = new ScrollView(this);
@@ -133,7 +129,7 @@ public final class MainActivity extends Activity {
         progress.setMax(100);
         root.addView(progress, new LinearLayout.LayoutParams(-1,dp(3)));
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(17,16,21));
+        web.setBackgroundColor(PAGE);
         WebSettings settings = web.getSettings();
         settings.setUserAgentString("TwitchDropFarmRemote/1.4");
         settings.setJavaScriptEnabled(true);
@@ -154,7 +150,13 @@ public final class MainActivity extends Activity {
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return !PanelAddress.sameOrigin(origin, request.getUrl().toString());
+                Uri target = request.getUrl();
+                if ("tdfremote".equals(target.getScheme()) && "setup".equals(target.getHost())
+                        && request.hasGesture()) {
+                    showSetup();
+                    return true;
+                }
+                return !PanelAddress.sameOrigin(origin, target.toString());
             }
             @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError problem) {
                 handler.cancel();
@@ -184,19 +186,48 @@ public final class MainActivity extends Activity {
         } catch (Exception problem) { error.setText(R.string.storage_error); }
         receiveInvitation(getIntent());
     }
+    /** Панель має власну шапку, тож нативна лишається тільки на екрані прив'язки. */
+    private void showPanel(boolean visible) {
+        header.setVisibility(visible ? View.GONE : View.VISIBLE);
+        formHost.setVisibility(visible ? View.GONE : View.VISIBLE);
+        web.setVisibility(visible ? View.VISIBLE : View.GONE);
+        root.requestApplyInsets();
+    }
+    private int side() { return web != null && web.getVisibility() == View.VISIBLE ? 0 : dp(16); }
+    private android.graphics.drawable.GradientDrawable rounded(int colour) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(colour);
+        shape.setCornerRadius(dp(12));
+        return shape;
+    }
+    private void dress(Button button, int colour) {
+        button.setAllCaps(false);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(16);
+        button.setMinHeight(dp(50));
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(Color.argb(60,255,255,255)), rounded(colour), null));
+    }
+    private LinearLayout.LayoutParams spaced() {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(12);
+        return params;
+    }
     private TextView label(int text) {
         TextView result = new TextView(this);
         result.setText(text);
         result.setTextSize(16);
-        result.setTextColor(Color.rgb(220,215,230));
+        result.setTextColor(MUTED);
         result.setPadding(0, dp(8), 0, dp(6));
         return result;
     }
     private EditText field(int label) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.LTGRAY);
+        input.setTextColor(TEXT);
+        input.setHintTextColor(MUTED);
+        input.setBackground(rounded(FIELD));
+        input.setPadding(dp(14), dp(12), dp(14), dp(12));
         input.setHint(label);
         input.setContentDescription(getString(label));
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
@@ -212,8 +243,7 @@ public final class MainActivity extends Activity {
         generation++;
         editing = true;
         timer.removeCallbacks(refresh);
-        formHost.setVisibility(View.VISIBLE);
-        web.setVisibility(View.GONE);
+        showPanel(false);
         progress.setVisibility(View.GONE);
     }
     private void receiveInvitation(Intent intent) {
@@ -300,8 +330,7 @@ public final class MainActivity extends Activity {
                     connection = updated;
                     origin = updatedUrl;
                     error.setText("");
-                    formHost.setVisibility(View.GONE);
-                    web.setVisibility(View.VISIBLE);
+                    showPanel(true);
                     ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
                             .hideSoftInputFromWindow(pairing.getWindowToken(), 0);
                     Runnable open = () -> {
@@ -321,8 +350,7 @@ public final class MainActivity extends Activity {
                         && ((RemoteClient.HttpFailure)problem).status == 401;
                 runOnUiThread(() -> {
                     if (ticket == generation && foreground) {
-                        formHost.setVisibility(View.VISIBLE);
-                        web.setVisibility(View.GONE);
+                        showPanel(false);
                         error.setText(revoked ? R.string.device_revoked : R.string.connection_error);
                         if (revoked) { editing = true; CookieManager.getInstance().removeAllCookies(null); }
                     }

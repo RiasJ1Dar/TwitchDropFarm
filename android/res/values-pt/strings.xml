@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings">Configurações</string>
     <string name="forget">Esquecer conexão</string>
     <string name="searching">Conectando ao minerador…</string>
     <string name="storage_error">Armazenamento seguro indisponível. Vincule o telefone novamente.</string>
