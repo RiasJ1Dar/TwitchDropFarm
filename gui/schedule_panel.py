@@ -12,6 +12,7 @@ from core.events import Command, CommandType
 from core.i18n import t
 from core.schedule import FarmSchedule
 from core.settings import ScheduleConfig
+from gui.scale import face
 
 if TYPE_CHECKING:
     from gui.app import GUI
@@ -29,7 +30,7 @@ class SchedulePanel:
         # Навіть зіпсований JSON має залишити доступ до виправлення розкладу.
         if not isinstance(config, dict):
             config = {}
-        box = gui._block(parent, t("schedule_title"), top=12)
+        box = gui._block(parent, t("schedule_title"))
         self.enabled = tk.BooleanVar(value=bool(config.get("enabled", False)))
         gui._switch(box, t("schedule_enabled"), self.enabled, lambda: None).pack(anchor="w")
         row = ctk.CTkFrame(box, fg_color="transparent")
@@ -44,35 +45,31 @@ class SchedulePanel:
                     row,
                     text=t("weekday_" + key),
                     variable=value,
-                    width=34,
-                    checkbox_width=14,
-                    checkbox_height=14,
-                    height=28,
-                    font=("Segoe UI", 11),
+                    width=0,
+                    checkbox_width=20,
+                    checkbox_height=20,
+                    border_width=2,
+                    font=face(14),
                 ),
                 text_color="fg",
                 fg_color="accent",
                 hover_color="hover",
                 border_color="line",
-            ).pack(side="left", padx=(0, 3))
+            ).pack(side="left", padx=(0, 16))
         self.start = tk.StringVar(value=str(config.get("start", "08:00")))
         self.end = tk.StringVar(value=str(config.get("end", "23:00")))
         for label, variable in (("schedule_start", self.start), ("schedule_end", self.end)):
             time_row = ctk.CTkFrame(box, fg_color="transparent")
             time_row.pack(fill="x", pady=(6, 0))
-            gui._hint(time_row, t(label), colour="fg").pack(side="left")
-            entry = gui._paint(
-                ctk.CTkEntry(time_row, textvariable=variable, width=85),
-                fg_color="alt",
-                text_color="fg",
-                border_color="line",
-            )
-            entry.pack(side="right")
+            entry = gui._entry(time_row, variable)
+            entry.configure(width=80)
+            entry.pack(side="left", padx=(0, 12))
+            gui._text(time_row, t(label)).pack(side="left")
             entry.bind("<FocusOut>", lambda _event: self.validate())
             entry.bind("<Return>", lambda _event: self.apply())
         zone = datetime.now().astimezone().tzname() or ""
-        gui._hint(box, t("schedule_hint", zone=zone), wrap=270).pack(fill="x", pady=(6, 0))
-        self.message = gui._hint(box, t("schedule_invalid") if invalid else "", wrap=270)
+        gui._hint(box, t("schedule_hint", zone=zone), wrap=560).pack(fill="x", pady=(6, 0))
+        self.message = gui._hint(box, t("schedule_invalid") if invalid else "", wrap=560)
         self.message.pack(fill="x", pady=(6, 0))
         gui._button(box, t("schedule_save"), self.apply).pack(anchor="w", pady=(6, 0))
 

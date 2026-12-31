@@ -4,12 +4,9 @@ from __future__ import annotations
 import tkinter as tk
 from typing import TYPE_CHECKING
 
-import customtkinter as ctk
-
-from gui.pulse import rainbow
-
 if TYPE_CHECKING:
     from core.client import MinerClient as Twitch
+    from gui.flow_bar import FlowBar
 
 
 class ProgressMixin:
@@ -17,7 +14,7 @@ class ProgressMixin:
 
     _twitch: Twitch
     root: tk.Tk
-    progress: ctk.CTkProgressBar
+    progress: FlowBar
     palette: dict[str, str]
     _farm_state: str
     _progress_target: float
@@ -33,9 +30,9 @@ class ProgressMixin:
     # Ближче за це до цілі — вважаємо, що приїхали, і зупиняємо анімацію.
     PROGRESS_EPSILON = 0.002
 
-    # Скільки часу забирає повний круг веселки. Півхвилини — перелив помітний,
-    # але не миготить перед очима, коли на нього не дивишся.
-    RAINBOW_PERIOD_MS = 30000
+    # За скільки кольори пробігають усю смугу. Перелив помітний, але не
+    # миготить перед очима, коли на нього не дивишся.
+    RAINBOW_PERIOD_MS = 20000
     RAINBOW_FRAME_MS = 60
 
     @classmethod
@@ -49,8 +46,8 @@ class ProgressMixin:
         """Вмикає або гасить перелив за налаштуванням.
 
         Стиль «за станом» несе зміст: колір каже, іде фарм чи стоїть. Перелив
-        цього не каже нічого — він просто святковий, тому типово вимкнений і
-        вмикається свідомо.
+        цього не каже нічого — він просто святковий; стан тоді видно з мітки в
+        шапці.
         """
         bar = getattr(self, "progress", None)
         if bar is None or not hasattr(bar, "configure"):
@@ -70,7 +67,7 @@ class ProgressMixin:
         self._rainbow_phase += self.RAINBOW_FRAME_MS / self.RAINBOW_PERIOD_MS
         bar = getattr(self, "progress", None)
         if bar is not None:
-            bar.configure(progress_color=rainbow(self._rainbow_phase))
+            bar.flow(self._rainbow_phase)
         if self._twitch.settings.progress_style != "rainbow":
             return
         self._rainbow_job = self.root.after(
@@ -119,19 +116,3 @@ class ProgressMixin:
             self.PROGRESS_FRAME_MS, self._progress_tick
         )
 
-
-# Функції для прямого виклику
-def _advance(current: float, target: float) -> float:
-    return ProgressMixin._advance(current, target)
-
-
-def _apply_progress_style(gui: ProgressMixin) -> None:
-    gui._apply_progress_style()
-
-
-def _set_progress(gui: ProgressMixin, percent: float) -> None:
-    gui._set_progress(percent)
-
-
-def _progress_colour(gui: ProgressMixin) -> str:
-    return gui._progress_colour()

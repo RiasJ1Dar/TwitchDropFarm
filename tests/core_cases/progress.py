@@ -206,17 +206,22 @@ def growing_checks() -> None:
 
     box = gui_stub(
         _growing={}, _watching_name="berbatow",
+        hero_var=FakeVar(), where_var=FakeVar(), left_var=FakeVar(), eta_var=FakeVar(),
+        minutes_var=FakeVar(), percent_var=FakeVar(),
         drop_var=FakeVar(), progress=FakeBar(),
         GROWING_WINDOW=GUI.GROWING_WINDOW, GROWING_LINES=GUI.GROWING_LINES,
     )
     box._set_progress = lambda percent: GUI._set_progress(box, percent)
+    box._show_others = lambda text: GUI._show_others(box, text)
+    box._clear_hero = lambda text: GUI._clear_hero(box, text)
     now = 1000.0
     box._growing = {
         "EWC Platinum": (now, "EWC 2026 · Special Events", 298, 360),
         "Inferno Collection #2": (now, "RL x EWC 2026 · Rocket League", 272, 360),
     }
     GUI._render_growing(box, now=now)
-    text = box.drop_var.value
+    text = "\n".join(
+        (box.hero_var.value, box.where_var.value, box.drop_var.value))
     check("видно обидві кампанії",
           "Special Events" in text and "Rocket League" in text, text)
     # «Special Events» — категорія, а не відповідь на «за що дроп». Назва
@@ -224,7 +229,11 @@ def growing_checks() -> None:
     check("названо кампанію, а не лише категорію",
           "EWC 2026" in text and "RL x EWC 2026" in text, text)
     check("найближчий до завершення — першим",
-          text.splitlines()[0].startswith("EWC Platinum"), text)
+          box.hero_var.value == "EWC Platinum", text)
+    check("скільки лишилось і скільки пройдено",
+          "1" in box.left_var.value and "298" in box.minutes_var.value
+          and box.percent_var.value == "82%" and bool(box.eta_var.value),
+          f"{box.left_var.value} | {box.minutes_var.value} | {box.percent_var.value}")
     check("бар — по головному дропу", box.progress["value"] > 82, str(box.progress))
 
     # Дроп, який давно не оновлювався, — це вже не «зараз»
@@ -237,7 +246,8 @@ def growing_checks() -> None:
     box._growing.clear()
     GUI._render_growing(box, now=now)
     check("нічого не росте — так і кажемо",
-          box.drop_var.value == "Дроп не визначено", box.drop_var.value)
+          box.hero_var.value == "Дроп не визначено" and not box.left_var.value
+          and not box.drop_var.value and box.progress["value"] == 0, box.hero_var.value)
 
     # Смуга їде до цілі плавно. Крок винесено окремою функцією саме заради
     # перевірки: сама анімація живе на `after`, якого в заглушці немає, тож

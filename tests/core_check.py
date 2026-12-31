@@ -58,6 +58,7 @@ GROUPS = {
         "celebrate_checks",
         "theme_checks",
         "contrast_checks",
+        "window_logic_checks",
     ],
     "events": ["routing_checks"],
 }

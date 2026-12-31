@@ -1,11 +1,9 @@
-"""Tkinter-інтерфейс: ttk для таблиць, CustomTkinter для вкладки «Майнінг».
+"""Вікно програми: CustomTkinter для всього, ttk лише для таблиць.
 
-Чому два набори віджетів. Заокруглень, тумблерів і пристойного скролбара ttk
-не вміє взагалі, і саме через це вікно виглядало старим. CustomTkinter це дає,
-але не має аналога `Treeview` — а на ньому стоять «Канали» й «Інвентар». Тому
-межа проведена там, де вона дешева: екран без таблиць переїхав, екрани з
-таблицями лишились на ttk. Обидва набори — це той самий tkinter, тож живуть в
-одному вікні без прошарків.
+Чому лишились два набори. CustomTkinter дає заокруглення, тумблери й
+пристойний скролбар, але не має аналога `Treeview` — а на ньому стоять
+«Канали» й «Інвентар». Обидва набори — той самий tkinter, тож живуть в одному
+вікні без прошарків; спільну міру їм дає `gui/scale.py`.
 
 Картинки нагород показуються, лише коли їх увімкнули в налаштуваннях, і
 беруться з кешу на диску — сам інтерфейс у мережу не ходить.
@@ -21,6 +19,7 @@ import logging
 import platform
 import tkinter as tk
 import webbrowser
+from functools import partial
 from time import monotonic
 from tkinter import messagebox, ttk
 from typing import TYPE_CHECKING, Any
@@ -68,20 +67,23 @@ from core.events import (
 )
 from core.i18n import NAMES, t
 from core.toolbox import human_size, plural
-from gui.components.side_column import PAD, SideColumnMixin
+from gui.choice import Choice, Pages
+from gui.components.side_column import SideColumnMixin
 from gui.progress import ProgressMixin
 from gui.pulse import PulseDot
+from gui.scale import face, px, tk_face, use
 from gui.tabs.channels import ChannelsTabMixin
 from gui.tabs.inventory import InventoryTabMixin
 from gui.tabs.inventory import rounded_points as rounded_points
 from gui.tabs.mining import MiningTabMixin
 from gui.theme import PRESETS, blended, preset, read_overrides
 from gui.theme import export as export_theme
-from gui.widgets import WidgetsMixin
+from gui.widgets import PAD, WidgetsMixin
 
 if TYPE_CHECKING:
     from core.client import MinerClient as Twitch
     from core.web_panel import WebPanel
+    from gui.flow_bar import FlowBar
     from gui.settings_tab import SettingsTab
 
 logger = logging.getLogger("TwitchDrops")
@@ -89,33 +91,25 @@ logger = logging.getLogger("TwitchDrops")
 WINDOW_TITLE = f"Twitch Drop Farm v{__version__}"
 
 
-# Індикатор у шапці: чи фарм насправді крутиться, а не лише «Дивимось».
-FARM_BADGE = {
-    "going": ("farm_going", "ok"),
-    "stalled": ("farm_stalled", "err"),
-    "uncounted": ("farm_uncounted", "err"),
-    "paused": ("farm_paused", "warn"),
-    "idle": ("farm_idle", "fg"),
-}
 # як часто прокручуємо цикл Tk; 20 к/с — непомітно для ока й дешево для CPU
 TK_TICK = 0.05
 
 DARK = {
-    "bg": "#1b1b1f", "fg": "#e6e6e6", "alt": "#26262c", "muted": "#9a9aa3",
-    "accent": "#9147ff", "ok": "#33cc66", "warn": "#ffb020", "err": "#ff5c5c",
+    "bg": "#0f0e14", "fg": "#edebf5", "alt": "#211f2b", "muted": "#a5a1b8",
+    "accent": "#9147ff", "ok": "#3ecf7a", "warn": "#f2b544", "err": "#ff6b6b",
 }
 LIGHT = {
-    "bg": "#f5f5f7", "fg": "#1b1b1f", "alt": "#ffffff", "muted": "#6b6b73",
-    "accent": "#772ce8", "ok": "#1a9e4b", "warn": "#b06a00", "err": "#c62828",
+    "bg": "#f4f3f8", "fg": "#1b1926", "alt": "#efedf6", "muted": "#625e75",
+    "accent": "#772ce8", "ok": "#147a3c", "warn": "#875100", "err": "#b3261e",
 }
 
 # Додаткові тони для вкладки «Майнінг»: картка мусить відрізнятись від тла, а в
 # ttk-палітрі для цього не було чого взяти — `alt` там зайнятий полями вводу.
 # `line` — межа картки замість рамки: тонка світліша смуга читається спокійніше
 # за намальований бордюр, а тіней Tk не вміє взагалі.
-CARD_DARK = {"page": "#141317", "card": "#1e1d24", "line": "#2a2933",
-             "hover": "#3a2a63"}
-CARD_LIGHT = {"page": "#eceaf0", "card": "#ffffff", "line": "#dcdae2",
+CARD_DARK = {"page": "#0f0e14", "card": "#17161e", "line": "#2c2a38",
+             "hover": "#322650"}
+CARD_LIGHT = {"page": "#f4f3f8", "card": "#ffffff", "line": "#dcd9e8",
               "hover": "#e6ddff"}
 
 # Маршрути «подія → що показати у вікні». Оголошено до класу, бо декоратори в
@@ -131,26 +125,21 @@ class GUI(
     ChannelsTabMixin,
     InventoryTabMixin,
 ):
+    # Поля, які створюють міксини: перевірки звіряють із цим списком заглушки.
     settings_tab: SettingsTab
+    tabs: Pages
+    hero_var: tk.StringVar
+    where_var: tk.StringVar
+    left_var: tk.StringVar
+    eta_var: tk.StringVar
+    minutes_var: tk.StringVar
+    percent_var: tk.StringVar
+    drop_var: tk.StringVar
     channel_var: tk.StringVar
     title_var: tk.StringVar
-    title_label: ctk.CTkLabel
-    drop_var: tk.StringVar
-    progress: ctk.CTkProgressBar
+    progress: FlowBar
     pause_btn: ctk.CTkButton
     log: tk.Text
-    channel_tree: ttk.Treeview
-    soon_rows: ctk.CTkFrame
-    ending_rows: ctk.CTkFrame
-    view_var: tk.StringVar
-    tiles_note: ttk.Label
-    inv_body: ttk.Frame
-    inv_list: ttk.Frame
-    inv_tree: ttk.Treeview
-    inv_tiles: ctk.CTkFrame
-    tiles_canvas: tk.Canvas
-    tiles_holder: tk.Frame
-    _tiles_columns: int
 
     def __init__(self, twitch: Twitch, *, web_panel: WebPanel | None = None):
         self.web_panel = web_panel
@@ -163,16 +152,19 @@ class GUI(
         from core.toolbox import enable_windows_dpi
         enable_windows_dpi()
 
-        # CustomTkinter має власне поняття теми й масштабу. Масштаб вимикаємо
-        # свідомо: DPI ми вже підняли самі (`enable_windows_dpi`), і другий
-        # множник поверх нього роздував вікно на екранах зі 150 %.
+        # CustomTkinter має власне поняття теми й масштабу. Його автоматику
+        # вимикаємо: вона стежить лише за власними вікнами, а головне в нас —
+        # `tk.Tk`. Масштаб задаємо самі, один на обидва набори віджетів.
         ctk.set_appearance_mode("dark" if dark else "light")
         ctk.deactivate_automatic_dpi_awareness()
 
         self.root = tk.Tk()
         self.root.title(WINDOW_TITLE)
-        self.root.geometry("900x620")
-        self.root.minsize(760, 520)
+        use(self.root)
+        # На малому екрані вікно не мусить вилазити за край.
+        self.root.geometry(
+            f"{min(px(1100), int(self.root.winfo_screenwidth() * .95))}x"
+            f"{min(px(740), int(self.root.winfo_screenheight() * .88))}")
         self._apply_ui_fonts()
         # чи є куди ховатись; уточнюється, коли трей реально піднявся
         self._tray_available = False
@@ -186,6 +178,7 @@ class GUI(
         # CTk-віджети та ключі палітри, якими їх пофарбували: `_restyle_widgets`
         # проганяє список заново, коли міняється тема
         self._painted: list[tuple[Any, dict[str, str]]] = []
+        self._choices: list[Choice] = []
         self._last_inventory: InventoryUpdated | None = None
         # дропи, які просуваються просто зараз: назва -> (коли, гра, є, треба).
         # Турнірний канал роздає кілька кампаній одночасно, і Twitch зараховує
@@ -220,10 +213,15 @@ class GUI(
         # Порядок навмисний: вбудована тема → обраний набір → theme.json.
         # Файл останній, бо це ручна правка: людина, яка його написала, має
         # бачити свій колір, а не колір набору.
-        chosen = preset(self._twitch.settings.theme_preset)
+        chosen = preset(self._twitch.settings.theme_preset, dark=dark)
         custom = {**chosen, **read_overrides(THEME_FILE, allowed)}
         self.palette = blended(base, custom)
         self.cards = blended(cards, custom)
+
+    @staticmethod
+    def builtin_dark() -> dict[str, str]:
+        """Вбудована темна тема цілком — основа для зразків у налаштуваннях."""
+        return {**DARK, **CARD_DARK}
 
     def _set_window_icon(self) -> None:
         """Значок у заголовку й на панелі завдань.
@@ -249,58 +247,29 @@ class GUI(
         return clamp_image_size(self._twitch.settings.image_size)
 
     def _apply_ui_fonts(self) -> None:
-        """Один шрифт на ttk і tk.Label — інакше шапка виглядає розмитішою за вкладки."""
+        """Один шрифт на все, що не CustomTkinter: таблиці, меню, діалоги."""
         import tkinter.font as tkfont
-        for name, size in (
-            ("TkDefaultFont", 10),
-            ("TkTextFont", 10),
-            ("TkHeadingFont", 10),
-            ("TkMenuFont", 10),
-        ):
+        family, size, _weight = tk_face(14)
+        for name in ("TkDefaultFont", "TkTextFont", "TkHeadingFont", "TkMenuFont"):
             try:
-                tkfont.nametofont(name).configure(family="Segoe UI", size=size)
-            except tk.TclError:
-                pass
+                tkfont.nametofont(name).configure(family=family, size=size)
+            except tk.TclError as error:
+                logger.debug(f"Шрифт {name} не налаштовано: {error}")
 
     # ------------------------------------------------------------ оформлення
 
     def _apply_theme(self) -> None:
-        p = self.palette
-        self.root.configure(bg=p["bg"])
         style = ttk.Style(self.root)
-        with_theme = "clam" if "clam" in style.theme_names() else style.theme_use()
-        style.theme_use(with_theme)
-        style.configure(".", background=p["bg"], foreground=p["fg"],
-                        fieldbackground=p["alt"], borderwidth=0)
-        style.configure("TFrame", background=p["bg"])
-        style.configure("TLabel", background=p["bg"], foreground=p["fg"])
-        style.configure("TLabelframe", background=p["bg"], foreground=p["fg"])
-        style.configure("TLabelframe.Label", background=p["bg"], foreground=p["fg"])
-        style.configure("TButton", background=p["alt"], foreground=p["fg"], padding=6)
-        style.map("TButton",
-                  background=[("active", p["accent"]), ("pressed", p["accent"])],
-                  foreground=[("active", "#ffffff"), ("pressed", "#ffffff")])
-        style.configure("TRadiobutton", background=p["bg"], foreground=p["fg"])
-        style.configure("TCombobox", fieldbackground=p["alt"], background=p["alt"],
-                        foreground=p["fg"], arrowcolor=p["fg"])
-        style.map("TCombobox",
-                  fieldbackground=[("readonly", p["alt"])],
-                  foreground=[("readonly", p["fg"])],
-                  background=[("readonly", p["alt"])])
-        # `TScrollbar`, `Horizontal.TScale`, `TCheckbutton` і `Accent.TButton`
-        # звідси прибрані: віджетів, які вони фарбували, у проєкті вже немає
-        # жодного. Мертвий стиль гірший за відсутній — його бачать при читанні
-        # й вирішують, що місце десь оформлене, хоч насправді ні.
+        # `clam` — єдина вбудована тема, яка слухається кольорів на Windows.
+        style.theme_use("clam" if "clam" in style.theme_names() else style.theme_use())
         self._style_tables(style)
-        style.configure("TProgressbar", background=p["accent"], troughcolor=p["alt"],
-                        thickness=8)
         self._restyle_widgets()
 
     # Наскільки рядок таблиці вищий за свій вміст. Щільні рядки видають вік
     # інтерфейсу сильніше за форму: у сучасних списках між рядками є повітря.
     ROW_PADDING = 14
     # Висота рядка без картинок. Було 24 — рівно висота тексту, тобто впритул.
-    ROW_PLAIN = 32
+    ROW_PLAIN = 36
 
     def _style_tables(self, style: ttk.Style) -> None:
         """Оформлення обох `Treeview`. Віджет лишається ttk — і це навмисно.
@@ -316,8 +285,9 @@ class GUI(
         """
         p, c = self.palette, self.cards
         # рядок трохи вищий за картинку, інакше вона обрізається зверху й знизу
-        row = (self._image_size + self.ROW_PADDING
-               if self._twitch.settings.drop_images else self.ROW_PLAIN)
+        row = px(self.ROW_PLAIN)
+        if self._twitch.settings.drop_images:
+            row = max(row, self._image_size + px(self.ROW_PADDING))
         # Розкладки, а не кольори. Рамку поля й «підняття» заголовка малює сам
         # елемент розкладки, тож ні `borderwidth`, ні `relief` їх не прибирають:
         # по краю таблиці лишалась сіра канавка, а заголовки виглядали
@@ -344,149 +314,117 @@ class GUI(
                 logger.debug(f"Розкладку {name} не замінено: {error}")
         style.configure("Table.Treeview", background=c["card"],
                         fieldbackground=c["card"], foreground=p["fg"],
-                        rowheight=row, borderwidth=0, relief="flat")
+                        rowheight=row, borderwidth=0, relief="flat",
+                        font=tk_face(14))
         style.configure("Table.Treeview.Heading", background=c["card"],
-                        foreground=p["muted"], font=("Segoe UI", 9, "bold"),
-                        relief="flat", borderwidth=0, padding=(8, 8))
+                        foreground=p["muted"], font=tk_face(13, strong=True),
+                        relief="flat", borderwidth=0, padding=(px(4), px(8)))
         style.map("Table.Treeview.Heading",
                   background=[("active", c["hover"])],
                   foreground=[("active", p["fg"])],
                   relief=[("active", "flat"), ("pressed", "flat")])
-        style.map("Table.Treeview", background=[("selected", p["accent"])],
-                  foreground=[("selected", "#ffffff")])
+        style.map("Table.Treeview",
+                  background=[("selected", self._colour("accent_soft"))],
+                  foreground=[("selected", self._colour("accent_soft_text"))])
 
     def _restyle_widgets(self) -> None:
-        """Те, що ttk не фарбує сам: журнал, списки, шапка."""
-        p = self.palette
-        if getattr(self, "farm_label", None) is not None:
-            previous = self._farm_state
-            self._farm_state = ""
-            self._set_farm_state(previous or "idle")
-        if getattr(self, "log", None) is not None:
-            self.log.configure(bg=self.cards["card"], fg=p["fg"],
-                               insertbackground=p["fg"])
-            self.log.tag_configure("time", foreground=p["muted"])
-            for tag, colour in (("ok", p["ok"]), ("warn", p["warn"]), ("err", p["err"])):
-                self.log.tag_configure(tag, foreground=colour)
-        for name in ("prio_list", "watch_list", "block_list"):
-            box = (
-                getattr(getattr(self, "settings_tab", None), name, None)
-                or getattr(self, name, None)
-            )
-            if box is not None:
-                box.configure(bg=p["alt"], fg=p["fg"], selectbackground=p["accent"],
-                              selectforeground="#ffffff", highlightthickness=0)
-        if getattr(self, "tiles_canvas", None) is not None:
-            self.tiles_canvas.configure(bg=self.cards["page"])
-            self.tiles_holder.configure(bg=self.cards["page"])
-            # Плитки — не віджети, а намальовані фігури: `configure` до них не
-            # дістанеться, тож при зміні теми їх треба покласти заново. Без
-            # цього інвентар лишався б у кольорах попередньої теми до
-            # наступного читання, тобто до години.
-            if self._last_inventory is not None:
-                self._render_tiles(self._last_inventory)
-        # `conn_label` і `status_label` тут більше не згадані навмисно: вони
-        # стали `CTkLabel`, фарбуються разом з рештою через `_painted` нижче,
-        # а `foreground` цей віджет не знає взагалі.
-        if getattr(self, "title_label", None) is not None:
-            # CTkLabel: колір тексту зветься інакше, ніж у ttk
-            self.title_label.configure(text_color=p["accent"])
-        if getattr(self, "root", None) is not None:
-            self.root.configure(bg=p["bg"])
-        # CustomTkinter про нашу палітру не знає: віджети лишились би в тих
-        # кольорах, з якими їх створили, і вкладка «Налаштування» після
-        # перемикання теми була б чужого кольору до перезапуску
-        for widget, options in getattr(self, "_painted", []):
-            try:
-                widget.configure(**{name: self._colour(key)
-                                    for name, key in options.items()})
-            except tk.TclError as error:
-                # Найчастіше віджет просто знищили — тоді фарбувати нема що.
-                # Але той самий виняток дає й невідомий параметр, а це вже наша
-                # помилка: віджет мовчки лишиться в чужих кольорах. `debug`, бо
-                # перше буває штатно, а друге треба мати змогу побачити.
-                logger.debug(f"Не перефарбовано {widget!r}: {error}")
+        """Накладає поточні кольори на все, що вже створене."""
+        self.root.configure(bg=self.palette["bg"])
+        alive = []
+        for widget, options in self._painted:
+            # Знищені віджети (закрите вікно пристроїв, старий діалог)
+            # викидаємо, інакше список ріс би весь час роботи програми.
+            if not widget.winfo_exists():
+                continue
+            alive.append((widget, options))
+            widget.configure(**{name: self._colour(key)
+                                for name, key in options.items()})
+        self._painted[:] = alive
+        for choice in self._choices:
+            choice.repaint()
+        if getattr(self, "log", None) is None:
+            return  # вікно ще будується
+        self._colour_log()
+        self.confetti.recolour(background=self.cards["card"],
+                               colours=self._confetti_colours())
+        # Мітка стану фарбується лише на зміну — змушуємо повторити.
+        previous, self._farm_state = self._farm_state, ""
+        self._set_farm_state(previous or "idle")
+        # Плитки й бічна колонка намальовані, а не пофарбовані через
+        # `_paint`: їх кладемо заново.
+        self._show_channel_rows()
+        self._render_side()
+        self._filter_changed()
 
     # ------------------------------------------------------------ розкладка
 
     def _build_layout(self) -> None:
-        pal = self.palette
-        # Шапка — така сама картка, як на вкладці «Майнінг»: заокруглена, з
-        # тонкою межею замість `ttk.Separator`. Роздільна лінія була єдиним, що
-        # відділяло шапку від вкладок, і саме вона виглядала найстарішою.
-        top = self._paint(
-            ctk.CTkFrame(self.root, corner_radius=12, border_width=1),
-            fg_color="card", border_color="line",
-        )
-        top.pack(fill="x", padx=PAD, pady=(8, 0))
-        row = ctk.CTkFrame(top, fg_color="transparent")
-        row.pack(fill="x", padx=PAD, pady=8)
+        """Шапка, сторінки, рядок стану."""
+        head = ctk.CTkFrame(self.root, fg_color="transparent")
+        head.pack(fill="x", padx=20, pady=(16, 12))
+        foot = ctk.CTkFrame(self.root, fg_color="transparent")
+        foot.pack(side="bottom", fill="x", padx=20, pady=(4, 8))
+        body = ctk.CTkFrame(self.root, fg_color="transparent")
+        body.pack(fill="both", expand=True, padx=20)
+
+        # Стан будуємо першим: сторінки вже шлють у нього перші зміни.
+        self._build_status(head, foot)
+        self.tabs = Pages(self, body)
+        self._build_mining_tab(self.tabs)
+        self._build_channels_tab(self.tabs)
+        self._build_inventory_tab(self.tabs)
+        self._build_settings_tab(self.tabs)
+        # Вкладки по центру — за словом людини. Бічні колонки однакові, тож
+        # центр справжній, а не зсунутий довшим сусідом.
+        self.tabs.navigation(head).grid(row=0, column=1)
+        for number, name in enumerate(self.tabs.frames, 1):
+            self.root.bind(f"<Control-Key-{number}>",
+                           partial(self._open_page, name))
+        self._set_farm_state("idle")
+        self._apply_progress_style()
+        # Вужче за шапку вікно не стискаємо: довгі назви є не в кожній мові,
+        # тому міряємо, а не вгадуємо.
+        self.root.update_idletasks()
+        self.root.minsize(max(px(940), head.winfo_reqwidth() + px(40)), px(600))
+
+    def _open_page(self, name: str, _event: object) -> None:
+        self.tabs.set(name)
+
+    def _build_status(self, head: ctk.CTkFrame, foot: ctk.CTkFrame) -> None:
+        head.grid_columnconfigure((0, 2), weight=1, uniform="side")
         # Бейдж стану: жива крапка + підпис. Крапка дихає, поки фарм іде, і
         # завмирає в усіх інших станах — рух помітний боковим зором, тож не
         # доводиться вчитуватись у текст, щоб зрозуміти, чи є робота.
-        #
-        # Бейдж свідомо лишається на `tk.Frame` і `tk.Label`. `PulseDot` — це
-        # `tk.Canvas`, який змішує колір ореолу з кольором тла й тому мусить
-        # знати тло точним рядком; `_set_farm_state` перефарбовує підпис через
-        # `bg`/`fg`, яких у `CTkLabel` немає взагалі. Переведення коштувало б
-        # переписування обох, а виграшу не дало б: плашка без заокруглень тут
-        # не видна — вона того самого кольору, що й картка навколо.
-        badge = tk.Frame(row, bg=pal["alt"])
-        badge.pack(side="left")
-        self.farm_dot = PulseDot(badge, background=pal["alt"], colour=pal["fg"])
-        self.farm_dot.pack(side="left", padx=(6, 0))
-        self.farm_label = tk.Label(
-            badge, text=t("farm_idle"), font=("Segoe UI", 10, "bold"),
-            bg=pal["alt"], fg=pal["fg"], padx=6, pady=2,
-        )
-        self.farm_label.pack(side="left")
-        self._set_farm_state("idle")
-        self.status_var = tk.StringVar(value=t("starting"))
-        self.status_label = self._paint(
-            ctk.CTkLabel(row, textvariable=self.status_var, anchor="w",
-                         font=("Segoe UI", 13, "bold")),
-            text_color="fg",
-        )
-        self.status_label.pack(side="left", padx=(12, 0), fill="x", expand=True)
+        self.farm_pill = ctk.CTkFrame(head, corner_radius=17, height=34)
+        self.farm_pill.grid(row=0, column=0, sticky="w")
+        ground, colour = self.palette["bg"], self.palette["fg"]
+        self.farm_dot = PulseDot(self.farm_pill, background=ground, colour=colour,
+                                 size=px(18), radius=px(4))
+        self.farm_dot.pack(side="left", padx=(px(10), 0), pady=px(6))
+        # `tk.Label`, бо поруч із полотном крапки мусить бути рівно той самий
+        # колір тла, а в `CTkLabel` його задають інакше.
+        self.farm_label = tk.Label(self.farm_pill, text=t("farm_idle"),
+                                   font=tk_face(14, strong=True), bg=ground, fg=colour)
+        self.farm_label.pack(side="left", padx=(px(2), px(14)))
+        self.pause_btn = self._button(head, t("pause"), self._toggle_pause)
+        self.pause_btn.grid(row=0, column=2, sticky="e")
+
+        # Кнопки «Згорнути в трей» тут немає навмисно: хрестик вікна робить
+        # рівно те саме і за тієї самої умови (`on_window_x` → `hide_to_tray`,
+        # поки трей живий). Гірше: коли трей не піднявся, хрестик коректно
+        # закриває програму, а кнопка сховала б вікно назовсім.
+        self._button(foot, t("quit_miner"), self.confirm_quit, quiet=True).pack(side="right")
         self.conn_var = tk.StringVar(value="")
-        self.conn_label = self._paint(
-            ctk.CTkLabel(row, textvariable=self.conn_var, anchor="e",
-                         font=("Segoe UI", 11)),
-            text_color="muted",
-        )
-        self.conn_label.pack(side="right")
+        self.conn_label = self._text(foot, variable=self.conn_var, size=13, colour="muted")
+        self.conn_label.pack(side="right", padx=PAD)
+        self.status_var = tk.StringVar(value=t("starting"))
+        self.status_label = self._text(foot, variable=self.status_var, size=13, colour="muted")
+        self.status_label.pack(side="left")
 
-        # `CTkTabview` замість `ttk.Notebook`: заокруглена смуга замість
-        # прямокутних язичків. Перехід дешевий саме тому, що вкладки ніде не
-        # перемикаються з коду — жодного `.select()` у проєкті немає, тож
-        # прив'язки до їхніх назв (а вони перекладені дев'ятьма мовами) теж.
-        c = self.cards
-        tabs = ctk.CTkTabview(
-            self.root, corner_radius=12, fg_color=c["page"],
-            # По центру — за словом людини. Щоб смуга при цьому не виглядала
-            # загубленою в порожнечі, кнопки робимо помітно більшими: своєї
-            # ширини `CTkTabview` задати не дає, тож єдиний важіль — шрифт,
-            # за яким кнопка й розтягується.
-            anchor="center",
-            segmented_button_font=("Segoe UI", 16, "bold"),
-            segmented_button_selected_color=self.palette["accent"],
-            segmented_button_selected_hover_color=self.palette["accent"],
-            segmented_button_unselected_color=c["card"],
-            segmented_button_unselected_hover_color=c["hover"],
-            text_color=self.palette["fg"],
-        )
-        tabs.pack(fill="both", expand=True, padx=PAD, pady=(8, 8))
-        self._build_mining_tab(tabs)
-        self._build_channels_tab(tabs)
-        self._build_inventory_tab(tabs)
-        self._build_settings_tab(tabs)
-        # Смуга вже існує — можна вмикати перелив, якщо його обрали минулого разу
-        self._apply_progress_style()
+    def _build_settings_tab(self, tabs: Pages) -> None:
+        from gui.settings_tab import SettingsTab
 
-
-
-
-
+        self.settings_tab = SettingsTab(self, tabs)
 
     def _export_tables(self) -> None:
         """Пише CSV і HTML в теку стану — туди ж, де історія і журнал."""
@@ -505,12 +443,6 @@ class GUI(
         listing = "\n".join(str(path) for path in paths)
         messagebox.showinfo(WINDOW_TITLE, t("export_ok", listing=listing))
         self._append_log(t("export_ok", listing=listing).replace("\n", " "), "ok")
-
-    def _build_settings_tab(self, tabs: ctk.CTkTabview) -> None:
-        from gui.settings_tab import SettingsTab
-
-        self.settings_tab = SettingsTab(self, tabs)
-
 
     # ------------------------------------------------------------ дії користувача
 
@@ -620,7 +552,7 @@ class GUI(
         body = ctk.CTkFrame(window, fg_color="transparent")
         body.pack(fill="both", expand=True, padx=PAD * 2, pady=PAD * 2)
         ctk.CTkLabel(body, text=WINDOW_TITLE, anchor="w",
-                     font=("Segoe UI", 18, "bold"),
+                     font=face(20, strong=True),
                      text_color=p["fg"]).pack(anchor="w")
         ctk.CTkLabel(body, text=t("about_text"), anchor="w", justify="left",
                      wraplength=440, text_color=p["muted"]).pack(
@@ -857,24 +789,26 @@ class GUI(
     @SHOW.on(WatchingChanged)
     def _show_watching(self, event: WatchingChanged) -> None:
         if event.channel is None:
+            self._watching_name = ""
             self.channel_var.set("—")
             self.title_var.set("")
             self._growing.clear()
-            self.drop_var.set(t("drop_unknown"))
-            self._set_progress(0)
+            self._clear_hero(t("drop_unknown"))
             self._set_farm_state("idle")
+            self._show_channel_rows()
             return
         if event.channel.name != self._watching_name:
             # інший канал — інші дропи; старі рядки більше не про це
             self._growing.clear()
             self._watching_name = event.channel.name
+            self._clear_hero(t("drop_unknown"))
+            self._show_channel_rows()
         self.channel_var.set(
             f"{event.channel.name}  ·  {event.channel.game or t('no_game')}"
         )
         if event.channel.idle:
             self._growing.clear()
-            self.drop_var.set(t("idle_progress"))
-            self._set_progress(0)
+            self._clear_hero(t("idle_progress"))
         # Категорія «Special Events» не каже, у що грають, — гра названа
         # в заголовку трансляції. Ріжемо довгий: у турнірних заголовках
         # після назви йде перелік команд і хештеги.
@@ -901,9 +835,9 @@ class GUI(
     def _show_claimed(self, event: DropClaimed) -> None:
         self._append_log(
             t("claimed_log", rewards=event.rewards, game=event.game), "ok")
-        party = getattr(self, "confetti", None)
-        if party is not None:
-            party.burst()
+        self.confetti.burst()
+        # Історія пише цю саму подію, і хто з нас перший — не визначено.
+        self.root.after(0, self._show_claimed_today)
 
     @SHOW.on(ProtocolStale)
     def _show_protocol(self, event: ProtocolStale) -> None:
@@ -996,11 +930,13 @@ class GUI(
     @SHOW.on(ConnectionLost)
     def _show_conn_lost(self, event: ConnectionLost) -> None:
         self.conn_var.set(t("conn_lost_badge"))
+        self.conn_label.configure(text_color=self.palette["err"])
         self._append_log(t("conn_lost_log", reason=event.reason), "err")
 
     @SHOW.on(ConnectionRestored)
     def _show_conn_ok(self, event: ConnectionRestored) -> None:
         self.conn_var.set("")
+        self.conn_label.configure(text_color=self.palette["muted"])
         self._append_log(
             t("conn_ok_log", seconds=round(event.downtime_seconds)), "ok"
         )

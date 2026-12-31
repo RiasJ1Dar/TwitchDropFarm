@@ -296,7 +296,7 @@ def image_cache_checks() -> None:
     # Сітка плиток: Tk для ще не показаного віджета віддає ширину 1, і на ній
     # сітка згорталась в один стовпчик — картки йшли колонкою замість рядків.
     print("      колонки сітки:")
-    for width, expect in ((1, 6), (0, 6), (100, 6), (1600, 12), (300, 2)):
+    for width, expect in ((1, 3), (0, 3), (100, 3), (1600, 5), (300, 1)):
         got = GUI._columns_for(width)
         check(f"  ширина {width} → {expect}", got == expect, str(got))
 
@@ -461,3 +461,93 @@ def theme_checks() -> None:
         check("збережене читається назад як тема",
               read_overrides(out, frozenset(saved)) == {
                   k: v.lower() for k, v in saved.items()})
+
+
+def window_logic_checks() -> None:
+    """Розрахунки нового вікна: усе, що можна перевірити без самого вікна."""
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from typing import Any, cast
+
+    from core.events import CampaignSnapshot, DropSnapshot
+    from gui.app import CARD_DARK, CARD_LIGHT, LIGHT
+    from gui.scale import factor_for
+    from gui.tabs.channels import matches
+    from gui.tabs.inventory import GROUPS, fit, group_of, visible_drops
+    from gui.theme import contrast_ratio, legible, readable_text
+    from gui.widgets import span
+
+    print("\n[4н] Розрахунки вікна")
+    for dpi, wanted in ((96, 1.0), (120, 1.25), (144, 1.5), (72, 1.0), (960, 3.0)):
+        check(f"масштаб {dpi} dpi → {wanted}", factor_for(dpi) == wanted)
+
+    for minutes, wanted in ((47, "47 хв"), (139, "2 год 19 хв"), (120, "2 год"),
+                            (18 * 60 + 5, "18 год"), (4 * 1440, "4 дн"), (-5, "0 хв")):
+        check(f"строк {minutes} хв → {wanted}", span(minutes) == wanted, span(minutes))
+
+    def drops(*claimed: bool) -> tuple[DropSnapshot, ...]:
+        return tuple(DropSnapshot(str(i), f"d{i}", 0, 60, done, False)
+                     for i, done in enumerate(claimed))
+
+    def made(**changes: Any) -> CampaignSnapshot:
+        fields: dict[str, Any] = {
+            "id": "c", "name": "n", "game": "g", "active": True, "upcoming": False,
+            "expired": False, "ends_at": datetime.now(timezone.utc) + timedelta(days=3),
+            "claimed_drops": 0, "total_drops": 2, "drops": drops(False, False)}
+        return CampaignSnapshot(**{**fields, **changes})
+
+    for wanted, campaign in (
+        ("farm", made()),
+        ("soon", made(upcoming=True, active=False)),
+        ("done", made(claimed_drops=2)),
+        ("unlinked", made(linked=False)),
+        ("past", made(expired=True, claimed_drops=2)),
+        # Забране лишається забраним, навіть якщо акаунт потім відв'язали.
+        ("done", made(claimed_drops=2, linked=False)),
+    ):
+        check(f"група «{wanted}»", group_of(campaign) == wanted, group_of(campaign))
+    check("кожна група має місце в порядку показу",
+          set(GROUPS) == {"farm", "soon", "done", "unlinked", "past"})
+
+    shown = visible_drops(drops(True, True, True, False, False, False, False))
+    check("картка починає з незабраного", [d.name for d in shown] == ["d2", "d3", "d4", "d5", "d6"],
+          str([d.name for d in shown]))
+    check("усе забрано — перші п'ять",
+          [d.name for d in visible_drops(drops(*[True] * 7))] == ["d0", "d1", "d2", "d3", "d4"])
+
+    check("текст, що влазить, не чіпаємо", fit("abc", 3, len) == "abc")
+    check("довгий обрізаємо під ширину", fit("abcdef", 4, len) == "abc…")
+    check("нульова ширина не зациклює", fit("abcdef", 0, len) == "…")
+
+    channel = cast("Any", SimpleNamespace(name="QuickyBaby", game="World of Tanks"))
+    check("пошук за назвою, без регістру", matches(channel, " quicky "))
+    check("пошук за грою", matches(channel, "tanks"))
+    check("чуже не знаходить", not matches(channel, "eve"))
+    check("порожній пошук показує все", matches(channel, ""))
+    check("канал без гри не ламає пошук",
+          not matches(cast("Any", SimpleNamespace(name="x", game=None)), "eve"))
+
+    # Кожна тема в обох варіантах мусить читатись: раніше кольорові набори у
+    # світлому вікні давали темний текст на темних картках.
+    bad: list[str] = []
+    for dark, base in ((True, {**DARK, **CARD_DARK}), (False, {**LIGHT, **CARD_LIGHT})):
+        for name in PRESETS:
+            p = blended(base, preset(name, dark=dark))
+            for ground in ("page", "card", "alt"):
+                bad += [f"{name}/{dark}: {ink} на {ground}"
+                        for ink in ("fg", "muted", "ok", "warn", "err")
+                        if contrast_ratio(p[ink], p[ground]) < 4.5]
+            if contrast_ratio(p["accent"], readable_text(p["accent"])) < 4.5:
+                bad.append(f"{name}/{dark}: напис на акценті")
+            if contrast_ratio(legible(p["accent"], p["card"]), p["card"]) < 4.5:
+                bad.append(f"{name}/{dark}: акцентний текст")
+    check(f"{len(PRESETS)} тем, темні й світлі: контраст від 4.5", not bad, "; ".join(bad[:5]))
+
+    # Обраний набір шукаємо за підписом кнопки, тож у межах мови назви тем
+    # мусять бути різні.
+    from core.i18n import LANGS, set_language, t
+    for code in LANGS:
+        set_language(code)
+        names = [t(f"theme_{name or 'builtin'}") for name in PRESETS]
+        check(f"назви тем різні: {code}", len(set(names)) == len(names), str(names))
+    set_language("uk")

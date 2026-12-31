@@ -20,10 +20,13 @@
 """
 from __future__ import annotations
 
+import colorsys
 import json
 import logging
 import re
 from pathlib import Path
+
+from gui.pulse import blend
 
 log = logging.getLogger("TwitchDrops")
 
@@ -35,32 +38,49 @@ COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 # вигадати дванадцять кольорів із нуля; тут вона обирає зі списку, а хто хоче
 # своє — тисне «зберегти у файл» і править готове.
 #
-# Кожен набір задає лише те, що робить його собою: решта береться з вбудованої
-# теми, тож набори не ламаються, коли в палітру додається новий ключ.
-PRESETS: dict[str, dict[str, str]] = {
-    # порожній — вбудована тема, як була
-    "": {},
-    "ocean": {
-        "accent": "#4d7cff", "hover": "#1b2b52", "page": "#0a0f1a",
-        "card": "#141b2d", "line": "#1f2940", "bg": "#0d1220",
-    },
-    "forest": {
-        "accent": "#3fae6a", "hover": "#1c3a28", "page": "#0b120e",
-        "card": "#141d17", "line": "#1f2c24", "bg": "#101711",
-    },
-    "ember": {
-        "accent": "#ff7a33", "hover": "#43230f", "page": "#161010",
-        "card": "#211715", "line": "#30211d", "bg": "#1b1413",
-    },
-    "grape": {
-        "accent": "#c661e0", "hover": "#3d1c47", "page": "#140f17",
-        "card": "#1e1723", "line": "#2c2136", "bg": "#181320",
-    },
-    "mono": {
-        "accent": "#8a8a94", "hover": "#2f2f36", "page": "#121214",
-        "card": "#1b1b1f", "line": "#2a2a30", "bg": "#161618",
-    },
+# Набір — це акцент, відтінок сірого (0–360) і наскільки той сірий кольоровий.
+# Решту рахує `_family`, однаково для темної й світлої теми: описані руками
+# темні набори у світлій темі давали темний текст на темній картці.
+FAMILIES: dict[str, tuple[str, int, float]] = {
+    "ocean": ("#4d7cff", 222, .30),
+    "arctic": ("#5fb3d9", 205, .18),
+    "teal": ("#1fb5a8", 176, .26),
+    "forest": ("#3fae6a", 142, .20),
+    "gold": ("#e0a526", 42, .16),
+    "ember": ("#ff7a33", 18, .20),
+    "cherry": ("#e5484d", 356, .18),
+    "rose": ("#f0629a", 335, .18),
+    "grape": ("#c661e0", 288, .24),
+    "mono": ("#8a8a94", 240, .04),
+    "midnight": ("#9147ff", 260, .10),
 }
+
+
+def _tone(hue: int, saturation: float, lightness: float) -> str:
+    red, green, blue = colorsys.hls_to_rgb(hue / 360, lightness, saturation)
+    return "#" + "".join(f"{round(c * 255):02x}" for c in (red, green, blue))
+
+
+def _family(name: str, *, dark: bool) -> dict[str, str]:
+    accent, hue, tint = FAMILIES[name]
+    if dark:
+        # «Північ» — для OLED: сторінка справді чорна, картки ледь світліші.
+        deep = .055 if name != "midnight" else 0.0
+        return {
+            "accent": accent,
+            "bg": _tone(hue, tint, deep), "page": _tone(hue, tint, deep),
+            "card": _tone(hue, tint, deep + .04), "alt": _tone(hue, tint, deep + .085),
+            "line": _tone(hue, tint, deep + .13), "hover": blend(accent, "#000000", .72),
+            "fg": _tone(hue, tint, .94), "muted": _tone(hue, tint * .6, .67),
+        }
+    accent = legible(accent, "#ffffff")
+    return {
+        "accent": accent,
+        "bg": _tone(hue, tint, .955), "page": _tone(hue, tint, .955),
+        "card": "#ffffff", "alt": _tone(hue, tint, .935),
+        "line": _tone(hue, tint, .87), "hover": blend(accent, "#ffffff", .85),
+        "fg": _tone(hue, tint, .12), "muted": _tone(hue, tint * .6, .39),
+    }
 
 
 def contrast_ratio(first: str, second: str) -> float:
@@ -82,10 +102,30 @@ def readable_text(background: str, preferred: str = "#ffffff") -> str:
     return max(("#ffffff", "#000000"), key=lambda colour: contrast_ratio(background, colour))
 
 
-def preset(name: str) -> dict[str, str]:
+def legible(colour: str, background: str) -> str:
+    """Той самий відтінок, підтягнутий до контрасту 4.5:1 на цьому тлі.
+
+    Акцент підібраний під білий напис на ньому. Як колір самого тексту він на
+    темній картці затемний, а в наборах і у своїй темі буває яким завгодно,
+    тож рахуємо, а не підбираємо другий колір руками.
+    """
+    target = max(("#ffffff", "#000000"), key=lambda c: contrast_ratio(background, c))
+    for step in range(21):
+        shade = blend(colour, target, step / 20)
+        if contrast_ratio(shade, background) >= 4.5:
+            return shade
+    return target
+
+
+def preset(name: str, *, dark: bool = True) -> dict[str, str]:
     """Кольори набору. Невідома назва — вбудована тема, без скарг у журнал:
     у файлі налаштувань може лежати що завгодно, і це не привід шуміти."""
-    return dict(PRESETS.get(name, {}))
+    return _family(name, dark=dark) if name in FAMILIES else {}
+
+
+# Порожній ключ — вбудована тема, як була.
+PRESETS: dict[str, dict[str, str]] = {
+    "": {}, **{name: preset(name) for name in FAMILIES}}
 
 
 def read_overrides(path: Path, allowed: frozenset[str]) -> dict[str, str]:

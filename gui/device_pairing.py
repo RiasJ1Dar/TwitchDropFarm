@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 class DevicePairingDialog:
     def __init__(self, gui: GUI, panel: WebPanel) -> None:
         self.gui, self.panel = gui, panel
-        self.window = ctk.CTkToplevel(gui.root)
+        self.window = gui._paint(ctk.CTkToplevel(gui.root), fg_color="page")
         self.window.title(t("device_title"))
         self.window.geometry("600x520")
         self.window.minsize(440, 460)
@@ -39,7 +39,10 @@ class DevicePairingDialog:
         self.status = gui._hint(body, "", wrap=530)
         self.status.pack(fill="x", pady=(0, 12))
         gui._hint(body, t("device_list")).pack(anchor="w", pady=(4, 8))
-        self.list = ctk.CTkScrollableFrame(body)
+        self.list = gui._paint(
+            ctk.CTkScrollableFrame(body, corner_radius=12, border_width=1),
+            fg_color="card", border_color="line", scrollbar_fg_color="card",
+            scrollbar_button_color="line", scrollbar_button_hover_color="muted")
         self.list.pack(fill="both", expand=True)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.window.bind("<Destroy>", self._destroy, add=True)

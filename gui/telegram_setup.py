@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 import customtkinter as ctk
 
 from core.i18n import t
+from gui.scale import face
 from gui.theme import readable_text
 from notify.telegram import check_token, find_chats, known_chats, send_greeting
 
@@ -74,8 +75,8 @@ class TelegramSetup(ctk.CTkToplevel):
                      text_color=palette["fg"]).pack(side="left")
         self.token_var = tk.StringVar(value=settings.telegram["bot_token"])
         self.token_entry = ctk.CTkEntry(row, textvariable=self.token_var, corner_radius=8,
-                     show="•",
-                     fg_color=cards["card"], border_color=cards["line"],
+                     show="•", height=32, border_width=1, font=face(14),
+                     fg_color=palette["alt"], border_color=cards["line"],
                      text_color=palette["fg"])
         self.token_entry.pack(side="left", fill="x", expand=True, padx=(8, 8))
         self.check_button = self._act(row, t("wiz_check"), self._check)
@@ -101,8 +102,9 @@ class TelegramSetup(ctk.CTkToplevel):
         self.chat_box = ctk.CTkOptionMenu(
             self.step2, values=[t("wiz_no_chats")], corner_radius=8,
             command=lambda _value: self._chat_changed(),
-            fg_color=cards["card"], button_color=palette["accent"],
-            button_hover_color=palette["accent"], text_color=palette["fg"],
+            height=32, font=face(14), dropdown_font=face(14),
+            fg_color=palette["alt"], button_color=palette["alt"],
+            button_hover_color=cards["hover"], text_color=palette["fg"],
         )
         self.chat_box.pack(anchor="w", fill="x", pady=(8, 0))
         self.chat_status = self._note(self.step2, "")
@@ -137,7 +139,7 @@ class TelegramSetup(ctk.CTkToplevel):
 
     def _step(self, parent: tk.Misc, title: str, *, top: int = 0) -> ctk.CTkFrame:
         """Крок майстра — заокруглена картка з підписом над нею."""
-        ctk.CTkLabel(parent, text=title, anchor="w",
+        ctk.CTkLabel(parent, text=title, anchor="w", font=face(14, strong=True),
                      text_color=self._palette["muted"]).pack(
             anchor="w", padx=4, pady=(top, 4))
         card = ctk.CTkFrame(parent, corner_radius=12, fg_color=self._cards["card"],
@@ -156,11 +158,11 @@ class TelegramSetup(ctk.CTkToplevel):
         p, c = self._palette, self._cards
         return ctk.CTkButton(
             parent, text=text, command=command, corner_radius=8, height=32,
-            font=("Segoe UI", 12, "bold" if accent else "normal"),
-            fg_color=p["accent"] if accent else c["card"],
+            font=face(14, strong=True),
+            fg_color=p["accent"] if accent else p["alt"],
             hover_color=p["accent"] if accent else c["hover"],
             text_color=readable_text(p["accent"]) if accent else p["fg"],
-            text_color_disabled=readable_text(c["card"], p["muted"]),
+            text_color_disabled=readable_text(p["alt"], p["muted"]),
             border_width=0 if accent else 1, border_color=c["line"],
         )
 
@@ -187,7 +189,7 @@ class TelegramSetup(ctk.CTkToplevel):
             state="normal" if can_save else "disabled",
             fg_color=p["accent"] if can_save else c["card"],
             text_color=readable_text(p["accent"]),
-            text_color_disabled=readable_text(c["card"], p["muted"]),
+            text_color_disabled=readable_text(p["alt"], p["muted"]),
             border_width=0 if can_save else 1,
         )
 

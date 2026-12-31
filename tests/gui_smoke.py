@@ -74,7 +74,8 @@ def check(name: str, condition: bool, detail: str = "") -> None:
 
 
 class FakeHistory:
-    def entries(self) -> list[Any]:
+    def entries(self, *, since: datetime | None = None,
+                kind: str | None = None) -> list[Any]:
         return []
 
 
@@ -304,6 +305,57 @@ def run_smoke_tests() -> int:
                 f"пресет оформлення '{key}' застосовано",
                 gui._twitch.settings.theme_preset == (name or ""),
             )
+
+        print("\n[5б] Навігація, фільтри, пошук, веселка")
+        for name, frame in gui.tabs.frames.items():
+            gui.tabs.set(name)
+            gui.root.update()
+            shown = [n for n, f in gui.tabs.frames.items() if f.winfo_manager()]
+            check(f"сторінка «{name}» сама на екрані", shown == [name] and
+                  bool(frame.winfo_manager()), str(shown))
+        for name, frame in gui.settings_tab.sections.items():
+            gui.settings_tab.section_var.set(name)
+            gui.settings_tab._show_section()
+            gui.root.update()
+            check(f"розділ «{name}» показано й не порожній",
+                  bool(frame.winfo_manager()) and bool(frame.winfo_children()))
+
+        gui.view_var.set("list")
+        gui._view_changed()
+        for group, wanted in (("farm", ("c1",)), ("past", ("c2",)), ("all", ("c1", "c2"))):
+            gui.inv_filter.set(group)
+            gui._filter_changed()
+            rows = gui.inv_tree.get_children()
+            check(f"фільтр «{group}»", rows == wanted, str(rows))
+        gui.inv_tree.item("c1", open=True)
+        gui._render_inventory(inv_event)
+        check("розгорнута кампанія лишається розгорнутою",
+              bool(gui.inv_tree.item("c1", "open")))
+        gui.inv_filter.set("past")
+        gui._render_inventory(InventoryUpdated(campaigns=(camp1,)))
+        check("порожня група не лишає порожній екран",
+              gui.inv_filter.get() == "all" and gui.inv_tree.get_children() == ("c1",))
+
+        def channel(number: int, name: str, game: str) -> ChannelSnapshot:
+            return ChannelSnapshot(id=number, name=name, game=game, viewers=5, online=True,
+                                   drops_enabled=True, acl_based=False, stream_title="")
+
+        gui._render(ChannelsUpdated(channels=(channel(1, "alpha", "EVE Online"),
+                                              channel(2, "beta", "Rust"))))
+        gui.channel_filter.set("eve")
+        gui._show_channel_rows()
+        names = [gui.channel_tree.item(row, "values")[0]
+                 for row in gui.channel_tree.get_children()]
+        check("пошук каналу за грою", names == ["alpha"], str(names))
+        gui.channel_filter.set("")
+        gui._show_channel_rows()
+
+        tab = gui.settings_tab
+        for on in (True, False):
+            tab.rainbow_var.set(on)
+            gui._misc_changed()
+            check(f"веселка {'увімкнена' if on else 'вимкнена'}",
+                  (gui._rainbow_job is not None) == on)
 
         print("\n[6] Прогін усіх 21 подій шини через SHOW")
         ch_snap = ChannelSnapshot(

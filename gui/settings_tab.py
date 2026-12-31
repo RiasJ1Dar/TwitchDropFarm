@@ -1,50 +1,71 @@
-"""Побудова вкладки «Налаштування» для вікна GUI."""
+"""Вкладка «Налаштування»: розділи ліворуч, рядки праворуч.
+
+Раніше це була одна довга стрічка у дві колонки, де перемикач теми стояв між
+журналом і картинками. Тепер кожен розділ — про одне, і в ньому все на видноті.
+Зміни діють одразу, кнопки «Зберегти» немає навмисно.
+"""
 from __future__ import annotations
 
 import tkinter as tk
 from typing import TYPE_CHECKING
 
 import customtkinter as ctk
+from PIL import Image, ImageDraw
 
 from core import autostart
 from core.config import MAX_IMAGE_SIZE, MIN_IMAGE_SIZE, documents_dir
 from core.config import FarmMode as PriorityMode
 from core.i18n import LANGS, NAMES, t
+from gui.choice import Choice
 from gui.idle_panel import IdlePanel
 from gui.schedule_panel import SchedulePanel
-from gui.theme import PRESETS
+from gui.theme import PRESETS, preset
 from gui.web_panel_controls import WebPanelControls
+from gui.widgets import PAD
 
 if TYPE_CHECKING:
     from gui.app import GUI
+    from gui.choice import Pages
 
-PAD = 12
+SECTIONS = ("farm", "games", "schedule", "alerts", "look", "pc", "about")
+
+
+def swatch(page: str, card: str, accent: str, *, size: int = 22) -> Image.Image:
+    """Зразок теми: кружечок, де видно і тло, і картку, і акцент."""
+    big = size * 4
+    picture = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(picture)
+    draw.ellipse((0, 0, big - 1, big - 1), fill=page, outline=accent, width=6)
+    inner = (big * .2, big * .2, big * .8, big * .8)
+    draw.ellipse(inner, fill=card)
+    draw.pieslice(inner, 90, 270, fill=accent)
+    return picture
 
 
 class SettingsTab:
     """Вкладка налаштувань, яка володіє власними віджетами та змінними стану."""
 
-    _lang_codes: list[str]
     autostart_var: tk.BooleanVar
     badges_var: tk.BooleanVar
-    items_var: tk.BooleanVar
     block_entry: ctk.CTkEntry
     block_list: tk.Listbox
     boot_var: tk.BooleanVar
     dark_var: tk.BooleanVar
     discord_entry: ctk.CTkEntry
     hints_var: tk.BooleanVar
-    primary_var: tk.BooleanVar
     hopeless_var: tk.BooleanVar
     images_var: tk.BooleanVar
+    items_var: tk.BooleanVar
     keeplog_var: tk.BooleanVar
     lang_var: tk.StringVar
     logdir_var: tk.StringVar
     mode_var: tk.StringVar
     preset_var: tk.StringVar
+    primary_var: tk.BooleanVar
     prio_entry: ctk.CTkEntry
     prio_list: tk.Listbox
     rainbow_var: tk.BooleanVar
+    section_var: tk.StringVar
     size_label: ctk.CTkLabel
     size_var: tk.IntVar
     tg_hint: ctk.CTkLabel
@@ -53,297 +74,214 @@ class SettingsTab:
     watch_entry: ctk.CTkEntry
     watch_list: tk.Listbox
 
-    def __init__(self, gui: GUI, tabs: ctk.CTkTabview) -> None:
+    def __init__(self, gui: GUI, tabs: Pages) -> None:
         self.gui = gui
-        settings = gui._twitch.settings
-        p = gui.palette
-        self.tab = tabs.add(t("tab_settings"))
+        self.settings = gui._twitch.settings
+        page = tabs.add(t("tab_settings"))
 
-        # ⚠️ Прокрутка обов'язкова: на зменшеному вікні (а програма живе в
-        # треї й часто відкривається невеликою) нижні пункти — тема, «не
-        # братися за безнадійне», Telegram, «Про програму» — просто
-        # обрізались, і дістатись до них було нічим.
-        self.body = ctk.CTkScrollableFrame(self.tab, fg_color="transparent")
-        self.body.pack(fill="both", expand=True, padx=PAD, pady=PAD)
-        left = ctk.CTkFrame(self.body, fg_color="transparent")
-        left.pack(side="left", fill="both", expand=True, padx=(0, PAD))
-        right = ctk.CTkFrame(self.body, fg_color="transparent")
-        right.pack(side="left", fill="both", expand=True)
+        self.section_var = tk.StringVar(value=SECTIONS[0])
+        menu = Choice(gui, page, [(name, t(f"set_{name}")) for name in SECTIONS],
+                      self.section_var, self._show_section, quiet=True, columns=1,
+                      height=38, gap=2)
+        menu.pack(side="left", fill="y", padx=(0, 24))
+        # ⚠️ Прокрутка обов'язкова: програма живе в треї й часто відкривається
+        # невеликою, і без неї нижні рядки просто обрізались.
+        self.body = gui._paint(
+            ctk.CTkScrollableFrame(page, corner_radius=0),
+            fg_color="page", scrollbar_button_color="line",
+            scrollbar_button_hover_color="muted", scrollbar_fg_color="page")
+        self.body.pack(side="left", fill="both", expand=True)
+        self.body._parent_canvas.configure(yscrollcommand=self._scrolled)
 
-        prio_box = gui._block(left, t("priority"), grow=True)
-        # Списки лишаються `tk.Listbox`: рівноцінного віджета в CustomTkinter
-        # немає, а фарбує його `_restyle_widgets` поіменно.
-        self.prio_list = tk.Listbox(
-            prio_box,
-            bg=p["alt"],
-            fg=p["fg"],
-            relief="flat",
-            highlightthickness=0,
-            activestyle="none",
-            selectbackground=p["accent"],
-            selectforeground="#ffffff",
-        )
-        self.prio_list.pack(fill="both", expand=True)
-        for game in settings.priority:
-            self.prio_list.insert("end", game)
-        self.prio_entry = gui._list_row(
-            prio_box, gui._priority_add, gui._priority_remove
-        )
+        self.sections: dict[str, ctk.CTkFrame] = {
+            name: ctk.CTkFrame(self.body, fg_color="transparent") for name in SECTIONS}
+        self._build_farm(self.sections["farm"])
+        self._build_games(self.sections["games"])
+        self.schedule_panel = SchedulePanel(gui, self.sections["schedule"])
+        self.idle_panel = IdlePanel(gui, self.sections["schedule"])
+        self._build_alerts(self.sections["alerts"])
+        self._build_look(self.sections["look"])
+        self._build_pc(self.sections["pc"])
+        about = gui._setting(self.sections["about"], t("about_title"))
+        gui._button(about, t("about_open"), gui._open_about).grid(
+            row=0, column=1, padx=(0, PAD))
+        self._show_section()
 
+    def _show_section(self) -> None:
+        for frame in self.sections.values():
+            frame.pack_forget()
+        self.sections[self.section_var.get()].pack(fill="both", expand=True, padx=(0, 10))
+        self.body._parent_canvas.yview_moveto(0)
+
+    def _scrolled(self, first: str, last: str) -> None:
+        """Смуга прокрутки лише там, де є що прокручувати."""
+        bar = self.body._scrollbar
+        bar.set(float(first), float(last))
+        if float(first) <= 0 and float(last) >= 1:
+            bar.grid_remove()
+        else:
+            bar.grid()
+
+    # ------------------------------------------------------------ розділи
+
+    def _build_farm(self, page: ctk.CTkFrame) -> None:
+        gui, settings = self.gui, self.settings
+        gui._text(page, t("farm_mode"), size=16, strong=True).pack(anchor="w", pady=(0, 10))
+        self.mode_var = tk.StringVar(value=settings.farm_mode.name)
+        Choice(gui, page, (
+            (PriorityMode.SOONEST_END.name, t("mode_soonest")),
+            (PriorityMode.TIGHTEST_FIT.name, t("mode_tightest")),
+            (PriorityMode.LINKED_ONLY.name, t("mode_linked")),
+            (PriorityMode.PRIORITY_LIST.name, t("mode_priority")),
+        ), self.mode_var, gui._mode_changed, columns=2, height=48, gap=8).pack(
+            fill="x", pady=(0, PAD))
+        self.items_var = tk.BooleanVar(value=settings.items_first)
+        gui._switch_row(page, t("items_first"), self.items_var, gui._misc_changed,
+                        t("items_first_hint"))
+        self.badges_var = tk.BooleanVar(value=settings.farm_cosmetics)
+        gui._switch_row(page, t("farm_cosmetics"), self.badges_var, gui._misc_changed,
+                        t("farm_cosmetics_hint"))
+        self.hopeless_var = tk.BooleanVar(value=settings.skip_hopeless)
+        gui._switch_row(page, t("skip_hopeless"), self.hopeless_var, gui._misc_changed,
+                        t("skip_hopeless_hint"))
+        self.hints_var = tk.BooleanVar(value=settings.hint_links)
+        gui._switch_row(page, t("hint_links"), self.hints_var, gui._misc_changed,
+                        t("hint_links_hint"))
+
+    def _build_games(self, page: ctk.CTkFrame) -> None:
+        """Три списки поруч: що перше, про що казати, чого не чіпати."""
+        gui, settings = self.gui, self.settings
+
+        def column(index: int, title: str, hint: str) -> ctk.CTkFrame:
+            card = gui._panel(page)
+            card.grid(row=0, column=index, sticky="nsew", padx=(12 if index else 0, 0))
+            page.grid_columnconfigure(index, weight=1, uniform="games")
+            inner = ctk.CTkFrame(card, fg_color="transparent")
+            inner.pack(fill="both", expand=True, padx=14, pady=14)
+            # Список унизу, пояснення вгорі: різна довжина тексту не зсуває
+            # списки один відносно одного.
+            box = ctk.CTkFrame(inner, fg_color="transparent")
+            box.pack(side="bottom", fill="x", pady=(10, 0))
+            gui._text(inner, title, strong=True).pack(anchor="w")
+            gui._hint(inner, hint, wrap=210).pack(anchor="w", pady=(4, 0))
+            return box
+
+        box = column(0, t("priority"), t("priority_hint"))
+        self.prio_list = gui._listbox(box, settings.priority)
+        self.prio_list.pack(fill="x")
+        self.prio_entry = gui._list_row(box, gui._priority_add, gui._priority_remove)
         # Спостереження — окремо від пріоритету: пріоритет міняє, що фармити
         # зараз, а це лише новини про нові кампанії. Можна хотіти знати про
         # Rocket League, не перериваючи фарм WoT.
-        watch_box = gui._block(left, t("watch_games"), top=PAD, grow=True)
-        gui._hint(watch_box, t("watch_hint"), colour="accent", wrap=240).pack(
-            anchor="w", fill="x"
-        )
-        self.watch_list = tk.Listbox(
-            watch_box,
-            height=4,
-            bg=p["alt"],
-            fg=p["fg"],
-            relief="flat",
-            highlightthickness=0,
-            activestyle="none",
-            selectbackground=p["accent"],
-            selectforeground="#ffffff",
-        )
-        self.watch_list.pack(fill="both", expand=True, pady=(6, 0))
-        for game in settings.watch_games:
-            self.watch_list.insert("end", game)
-        self.watch_entry = gui._list_row(
-            watch_box, gui._watch_add, gui._watch_remove
-        )
+        box = column(1, t("watch_games"), t("watch_hint"))
+        self.watch_list = gui._listbox(box, settings.watch_games)
+        self.watch_list.pack(fill="x")
+        self.watch_entry = gui._list_row(box, gui._watch_add, gui._watch_remove)
+        box = column(2, t("blocked"), t("blocked_hint"))
+        self.block_list = gui._listbox(box, settings.exclude)
+        self.block_list.pack(fill="x")
+        self.block_entry = gui._list_row(box, gui._block_add, gui._block_remove)
 
-        # Чорний список. Бекенд був готовий давно — `settings.exclude` чесно
-        # відсіює ігри в `_pick_games`, і команди EXCLUDE_ADD/REMOVE ядро вже
-        # розуміло. Не було рівно одного: способу дістатись до нього з вікна.
-        # Людина 06.09 просила «чорний список ігор, які не фармити», не знаючи,
-        # що він у неї вже є — просто лише в боті.
-        block_box = gui._block(left, t("blocked"), top=PAD, grow=True)
-        gui._hint(block_box, t("blocked_hint"), colour="muted", wrap=240).pack(
-            anchor="w", fill="x"
-        )
-        self.block_list = tk.Listbox(
-            block_box,
-            height=4,
-            bg=p["alt"],
-            fg=p["fg"],
-            relief="flat",
-            highlightthickness=0,
-            activestyle="none",
-            selectbackground=p["accent"],
-            selectforeground="#ffffff",
-        )
-        self.block_list.pack(fill="both", expand=True, pady=(6, 0))
-        for game in settings.exclude:
-            self.block_list.insert("end", game)
-        self.block_entry = gui._list_row(
-            block_box, gui._block_add, gui._block_remove
-        )
+    def _build_alerts(self, page: ctk.CTkFrame) -> None:
+        gui, settings = self.gui, self.settings
+        box = gui._block(page, t("telegram"))
+        self.tg_var = tk.BooleanVar(value=settings.telegram["enabled"])
+        gui._switch(box, t("telegram_on"), self.tg_var, gui._telegram_changed).pack(anchor="w")
+        self.tg_hint = gui._hint(box, gui._telegram_hint(), wrap=560)
+        self.tg_hint.pack(anchor="w", pady=(8, 10))
+        gui._button(box, t("connect_bot"), gui._open_telegram_setup).pack(anchor="w")
 
-        mode_box = gui._block(right, t("farm_mode"))
-        self.mode_var = tk.StringVar(value=settings.farm_mode.name)
-        for mode, label in (
-            (PriorityMode.LINKED_ONLY, t("mode_linked")),
-            (PriorityMode.SOONEST_END, t("mode_soonest")),
-            (PriorityMode.TIGHTEST_FIT, t("mode_tightest")),
-            (PriorityMode.PRIORITY_LIST, t("mode_priority")),
-        ):
-            gui._paint(
-                ctk.CTkRadioButton(
-                    mode_box,
-                    text=label,
-                    value=mode.name,
-                    variable=self.mode_var,
-                    command=gui._mode_changed,
-                    radiobutton_width=18,
-                    radiobutton_height=18,
-                    font=("Segoe UI", 12),
-                ),
-                fg_color="accent",
-                hover_color="accent",
-                border_color="line",
-                text_color="fg",
-            ).pack(anchor="w", pady=3)
+        box = gui._block(page, t("discord"), top=12)
+        gui._hint(box, t("discord_hint"), wrap=560).pack(anchor="w")
+        self.discord_entry = gui._entry(box, placeholder=t("discord_url"))
+        self.discord_entry.pack(fill="x", pady=(10, 0))
+        # Порожній рядок стер би підказку, тож вставляємо лише справжню адресу.
+        if settings.discord_webhook:
+            self.discord_entry.insert(0, settings.discord_webhook)
+        self.discord_entry.bind("<FocusOut>", gui._discord_changed)
+        self.discord_entry.bind("<Return>", gui._discord_changed)
 
-        self.schedule_panel = SchedulePanel(gui, right)
-        self.idle_panel = IdlePanel(gui, right)
-        self.web_panel_controls = (WebPanelControls(gui, right, gui.web_panel)
-                                   if gui.web_panel is not None else None)
+    def _build_look(self, page: ctk.CTkFrame) -> None:
+        gui, settings = self.gui, self.settings
+        self.dark_var = tk.BooleanVar(value=settings.dark_theme)
+        gui._switch_row(page, t("dark_theme"), self.dark_var, gui._misc_changed)
 
-        lang_box = gui._block(right, t("language"), top=PAD)
-        self._lang_codes = ["auto", *LANGS]
-        labels = [t("language_auto"), *[NAMES[code] for code in LANGS]]
+        box = gui._block(page, t("theme_colours"))
+        labels = {name: t(f"theme_{name or 'builtin'}") for name in PRESETS}
+        self.preset_var = tk.StringVar(
+            value=labels.get(settings.theme_preset, labels[""]))
+        picker = Choice(gui, box, [(label, label) for label in labels.values()],
+                        self.preset_var, gui._preset_changed, columns=4, height=42, gap=8)
+        for name, label in labels.items():
+            colours = {**gui.builtin_dark(), **preset(name)}
+            picker.buttons[label].configure(image=ctk.CTkImage(
+                swatch(colours["page"], colours["card"], colours["accent"]), size=(22, 22)))
+        picker.pack(fill="x")
+        gui._button(box, t("theme_export"), gui._export_theme).pack(anchor="w", pady=(12, 0))
+        ctk.CTkFrame(page, fg_color="transparent", height=12).pack()
+
+        self.rainbow_var = tk.BooleanVar(value=settings.progress_style == "rainbow")
+        gui._switch_row(page, t("progress_rainbow"), self.rainbow_var, gui._misc_changed,
+                        t("progress_rainbow_hint"))
+        self.images_var = tk.BooleanVar(value=settings.drop_images)
+        gui._switch_row(page, t("drop_images"), self.images_var, gui._misc_changed,
+                        t("image_cache_hint"))
+        card = gui._setting(page, t("image_size_label").rstrip(":： "))
+        side = ctk.CTkFrame(card, fg_color="transparent")
+        side.grid(row=0, column=1, padx=(0, PAD))
+        self.size_var = tk.IntVar(value=gui._image_size)
+        gui._paint(
+            ctk.CTkSlider(
+                side, from_=MIN_IMAGE_SIZE, to=MAX_IMAGE_SIZE, variable=self.size_var,
+                command=gui._image_size_changed, width=200, height=18,
+            ),
+            fg_color="line", progress_color="accent", button_color="accent",
+            button_hover_color="fg",
+        ).pack(side="left", padx=(0, 12))
+        self.size_label = gui._text(side, f"{gui._image_size} px", colour="muted")
+        self.size_label.pack(side="left")
+
         stored = settings.language or "uk"
         self.lang_var = tk.StringVar(
-            value=t("language_auto")
-            if stored == "auto"
-            else NAMES.get(stored, NAMES["uk"])
-        )
-        gui._paint(
-            ctk.CTkOptionMenu(
-                lang_box,
-                values=labels,
-                variable=self.lang_var,
-                command=gui._language_changed,
-                corner_radius=8,
-                height=30,
-                font=("Segoe UI", 12),
-            ),
-            fg_color="alt",
-            button_color="accent",
-            button_hover_color="hover",
-            text_color="fg",
-            dropdown_fg_color="card",
-            dropdown_text_color="fg",
-            dropdown_hover_color="hover",
-        ).pack(fill="x")
+            value=t("language_auto") if stored == "auto"
+            else NAMES.get(stored, NAMES["uk"]))
+        card = gui._setting(page, t("language"))
+        gui._menu(card, [t("language_auto"), *[NAMES[code] for code in LANGS]],
+                  self.lang_var, gui._language_changed).grid(row=0, column=1, padx=(0, PAD))
 
-        misc = gui._block(right, t("other"), top=PAD)
-        self.badges_var = tk.BooleanVar(value=settings.farm_cosmetics)
-        gui._switch(
-            misc, t("farm_cosmetics"), self.badges_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        self.items_var = tk.BooleanVar(value=settings.items_first)
-        gui._switch(
-            misc, t("items_first"), self.items_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        self.autostart_var = tk.BooleanVar(value=settings.start_in_tray)
-        gui._switch(
-            misc, t("start_tray"), self.autostart_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
+    def _build_pc(self, page: ctk.CTkFrame) -> None:
+        gui, settings = self.gui, self.settings
+        self.primary_var = tk.BooleanVar(value=settings.primary_pc)
+        gui._switch_row(page, t("primary_pc"), self.primary_var, gui._misc_changed,
+                        t("primary_pc_hint"))
         # Стан читаємо з реєстру, а не з налаштувань: запис могли зняти ззовні —
         # диспетчером завдань, чистилкою автозавантаження чи іншою збіркою.
         # Поза Windows галочку ховаємо: systemd/LaunchAgent — у docs/.
         self.boot_var = tk.BooleanVar(value=autostart.is_enabled())
         if autostart.is_supported():
-            gui._switch(
-                misc, t("autostart"), self.boot_var, gui._autostart_changed
-            ).pack(anchor="w", pady=3)
-        self.images_var = tk.BooleanVar(value=settings.drop_images)
-        gui._switch(
-            misc, t("drop_images"), self.images_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        self.hints_var = tk.BooleanVar(value=settings.hint_links)
-        gui._switch(
-            misc, t("hint_links"), self.hints_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        self.primary_var = tk.BooleanVar(value=settings.primary_pc)
-        gui._switch(
-            misc, t("primary_pc"), self.primary_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        gui._hint(misc, t("primary_pc_hint")).pack(anchor="w", fill="x", pady=(0, 3))
+            gui._switch_row(page, t("autostart"), self.boot_var, gui._autostart_changed)
+        self.autostart_var = tk.BooleanVar(value=settings.start_in_tray)
+        gui._switch_row(page, t("start_tray"), self.autostart_var, gui._misc_changed)
         self.updates_var = tk.BooleanVar(value=settings.check_updates)
-        gui._switch(
-            misc, t("check_updates"), self.updates_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        size_row = ctk.CTkFrame(misc, fg_color="transparent")
-        size_row.pack(fill="x", pady=(8, 0))
-        gui._hint(size_row, t("image_size_label"), colour="fg", wrap=0).pack(
-            side="left"
-        )
-        self.size_var = tk.IntVar(value=gui._image_size)
-        self.size_label = gui._hint(size_row, f"{gui._image_size} px", wrap=0)
-        self.size_label.pack(side="right")
-        gui._paint(
-            ctk.CTkSlider(
-                size_row,
-                from_=MIN_IMAGE_SIZE,
-                to=MAX_IMAGE_SIZE,
-                variable=self.size_var,
-                command=gui._image_size_changed,
-                height=16,
-                button_length=10,
-            ),
-            fg_color="line",
-            progress_color="accent",
-            button_color="accent",
-            button_hover_color="fg",
-        ).pack(side="left", fill="x", expand=True, padx=8)
-        gui._hint(misc, t("image_cache_hint")).pack(
-            anchor="w", fill="x", pady=(4, 4)
-        )
-        self.dark_var = tk.BooleanVar(value=settings.dark_theme)
-        gui._switch(misc, t("dark_theme"), self.dark_var, gui._misc_changed).pack(
-            anchor="w", pady=3
-        )
+        gui._switch_row(page, t("check_updates"), self.updates_var, gui._misc_changed)
 
         self.keeplog_var = tk.BooleanVar(value=settings.keep_log)
-        gui._switch(misc, t("keep_log"), self.keeplog_var, gui._misc_changed).pack(
-            anchor="w", pady=3
-        )
+        gui._switch_row(page, t("keep_log"), self.keeplog_var, gui._misc_changed,
+                        t("log_hint"))
         self.logdir_var = tk.StringVar(value=settings.log_dir)
-        log_row = ctk.CTkFrame(misc, fg_color="transparent")
-        log_row.pack(fill="x", pady=(2, 0))
-        gui._entry(
-            log_row, self.logdir_var, placeholder=str(documents_dir())
-        ).pack(side="left", fill="x", expand=True)
-        gui._button(
-            log_row, t("log_open"), gui._open_log_dir, width=110
-        ).pack(side="left", padx=(8, 0))
-        gui._hint(misc, t("log_hint")).pack(anchor="w", fill="x", pady=(2, 6))
+        row = ctk.CTkFrame(page, fg_color="transparent")
+        row.pack(fill="x", pady=(0, PAD))
+        gui._button(row, t("log_open"), gui._open_log_dir).pack(side="right", padx=(8, 0))
+        folder = gui._entry(row, self.logdir_var, placeholder=str(documents_dir()))
+        folder.pack(side="left", fill="x", expand=True)
+        # Шлях зберігається разом з рештою, але сам про зміну не скаже: без
+        # цього він доживав до диска лише після клацання сусідньої галочки.
+        folder.bind("<FocusOut>", lambda _event: self._log_dir_changed())
+        folder.bind("<Return>", lambda _event: self._log_dir_changed())
 
-        self.preset_var = tk.StringVar(
-            value=t(f"theme_{settings.theme_preset or 'builtin'}")
-        )
-        ctk.CTkOptionMenu(
-            misc,
-            variable=self.preset_var,
-            command=gui._preset_changed,
-            values=[t(f"theme_{name or 'builtin'}") for name in PRESETS],
-            fg_color=gui.cards["card"],
-            button_color=p["accent"],
-            button_hover_color=p["accent"],
-            text_color=p["fg"],
-        ).pack(anchor="w", pady=(6, 2))
-        gui._button(misc, t("theme_export"), gui._export_theme).pack(
-            anchor="w", pady=(0, 6)
-        )
+        self.web_panel_controls = (WebPanelControls(gui, page, gui.web_panel)
+                                   if gui.web_panel is not None else None)
 
-        self.hopeless_var = tk.BooleanVar(value=settings.skip_hopeless)
-        gui._switch(
-            misc, t("skip_hopeless"), self.hopeless_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-        gui._hint(misc, t("skip_hopeless_hint")).pack(
-            anchor="w", fill="x", pady=(0, 4)
-        )
-        self.rainbow_var = tk.BooleanVar(
-            value=settings.progress_style == "rainbow"
-        )
-        gui._switch(
-            misc, t("progress_rainbow"), self.rainbow_var, gui._misc_changed
-        ).pack(anchor="w", pady=3)
-
-        tg = gui._block(right, t("telegram"), top=PAD)
-        self.tg_var = tk.BooleanVar(value=settings.telegram["enabled"])
-        gui._switch(tg, t("telegram_on"), self.tg_var, gui._telegram_changed).pack(
-            anchor="w", pady=3
-        )
-        gui._button(tg, t("connect_bot"), gui._open_telegram_setup).pack(
-            anchor="w", pady=(8, 0)
-        )
-        self.tg_hint = gui._hint(tg, gui._telegram_hint())
-        self.tg_hint.pack(anchor="w", fill="x", pady=(6, 0))
-
-        dis = gui._block(right, t("discord"), top=PAD)
-        gui._hint(dis, t("discord_hint"), colour="muted", wrap=240).pack(
-            anchor="w", fill="x"
-        )
-        self.discord_entry = ctk.CTkEntry(
-            dis, placeholder_text=t("discord_url")
-        )
-        self.discord_entry.pack(fill="x", pady=(6, 0))
-        self.discord_entry.insert(0, settings.discord_webhook or "")
-        self.discord_entry.bind("<FocusOut>", gui._discord_changed)
-        self.discord_entry.bind("<Return>", gui._discord_changed)
-
-        about = gui._block(right, t("about_title"), top=PAD)
-        gui._button(about, t("about_open"), gui._open_about).pack(
-            anchor="w", pady=(2, 0)
-        )
-
-
-def build_settings_tab(gui: GUI, tabs: ctk.CTkTabview) -> SettingsTab:
-    """Для сумісності зі старим інтерфейсом функції."""
-    return SettingsTab(gui, tabs)
+    def _log_dir_changed(self) -> None:
+        if self.logdir_var.get().strip() != self.settings.log_dir:
+            self.gui._misc_changed()
