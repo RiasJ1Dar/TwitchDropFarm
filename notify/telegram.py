@@ -320,7 +320,7 @@ class TelegramNotifier:
             self._twin_task = None
             try:
                 await asyncio.wait_for(self._twin.release(), timeout=10)
-            except TimeoutError:
+            except asyncio.TimeoutError:
                 logger.warning("Позначку активної копії не знято; вона спливе сама")
         if self._discovery_task is not None:
             self._discovery_task.cancel()
@@ -332,7 +332,7 @@ class TelegramNotifier:
             if self._discovery is not None:
                 try:
                     await asyncio.wait_for(self._discovery.publish([], enabled=False), timeout=10)
-                except (TimeoutError, aiohttp.ClientError):
+                except (asyncio.TimeoutError, aiohttp.ClientError):
                     logger.warning("APK: не вдалося відкликати запис; він спливе за 120 секунд")
         if self._unsubscribe is not None:
             self._unsubscribe()

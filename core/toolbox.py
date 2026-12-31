@@ -370,12 +370,18 @@ class Throttle:
 
 
 async def sleep_unless(event: asyncio.Event, seconds: float) -> bool:
-    """Спить, доки не мине час або не спрацює подія. True — подія випередила."""
+    """Спить, доки не мине час або не спрацює подія. True — подія випередила.
+
+    ⚠️ Не `asyncio.wait_for`: до Python 3.12 він ковтає скасування, якщо подія
+    спрацювала тієї ж миті. Таска, яку саме зупиняють, цього не помічає й
+    крутиться далі, а той, хто чекає на її кінець, чекає вічно.
+    """
+    waiter = asyncio.ensure_future(event.wait())
     try:
-        await asyncio.wait_for(event.wait(), timeout=seconds)
-        return True
-    except asyncio.TimeoutError:
-        return False
+        await asyncio.wait((waiter,), timeout=max(0.0, seconds))
+        return event.is_set()
+    finally:
+        waiter.cancel()
 
 
 # ---------------------------------------------------------------- збереження

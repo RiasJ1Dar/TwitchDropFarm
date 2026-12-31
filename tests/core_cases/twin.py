@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from core.config import Stage
 from core.events import Command, CommandType, TwinPaused, TwinResumed, TwinSuspected
-from core.toolbox import Game
+from core.toolbox import Game, sleep_unless
 from core.twin import (
     CONFLICT_SPAN,
     MARKER,
@@ -73,6 +73,28 @@ def reload_checks() -> None:
         await asyncio.gather(task, return_exceptions=True)
         check("годинний таймер нагадує ще раз, а не вмирає", len(rounds) == 3)
 
+    async def cancel_is_heard() -> None:
+        # CI на 3.10: подія й скасування збіглись, і скасування зникло.
+        event, passed = asyncio.Event(), []
+
+        async def loop() -> None:
+            await sleep_unless(event, 30)
+            passed.append(1)
+
+        task = asyncio.ensure_future(loop())
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        event.set()
+        await asyncio.sleep(0)
+        task.cancel()
+        await asyncio.wait((task,), timeout=1)
+        check("скасування не губиться, коли подія спрацювала тієї ж миті",
+              task.cancelled() and not passed)
+        check("подія будить раніше за строк", await sleep_unless(event, 30))
+        event.clear()
+        check("строк минає без події", not await sleep_unless(event, 0.01))
+
+    asyncio.run(cancel_is_heard())
     asyncio.run(lost_reload())
     asyncio.run(upkeep_repeats())
 
