@@ -33,6 +33,7 @@ from core.events import (
     WatchingChanged,
     WatchUncounted,
 )
+from core.festive import season
 from core.i18n import t
 from core.idle import normalize_channels
 from core.schedule import FarmSchedule
@@ -96,7 +97,8 @@ LABELS += (
     "no_game", "farm_going", "farm_stalled", "farm_uncounted", "farm_paused", "farm_idle",
     "eta_at", "inv_min", "minutes_left_short", "hours_left_short", "hours_minutes_short",
     "days_left_short", "growing_line", "growing_more", "soon_title", "ending_title",
-    "soon_empty", "claimed_today", "inv_past", "inv_done", "inv_soon", "inv_group_all",
+    "soon_empty", "festive_greeting", "claimed_today", "inv_past", "inv_done", "inv_soon",
+    "inv_group_all",
     *(f"inv_group_{name}" for name in GROUPS),
 )
 # Скільки дроп лишається «зараз фармимо» без нового прогресу — як у вікні.
@@ -211,6 +213,7 @@ class PanelState:
             "farm": self._farm_state(),
             "growing": self._growing(),
             "palette": self.palette,
+            "festive": client.settings.festive and season(),
             "rainbow": client.settings.progress_style == "rainbow",
             "paused": client.paused,
             "offline": client.offline,

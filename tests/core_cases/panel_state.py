@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -16,6 +17,7 @@ from core.events import (
     WatchingChanged,
     WatchUncounted,
 )
+from core.festive import season
 from core.web_panel import GROWING_WINDOW, LABELS, PanelState
 from tests.core_cases.support import check, miner
 
@@ -63,6 +65,16 @@ def panel_state_checks() -> None:
     shot = state.snapshot()
     check("панель: зріз має все для екрана",
           {"farm", "growing", "palette", "rainbow", "campaigns"} <= set(shot))
+
+    with patch("core.web_panel.season", return_value=True):
+        check("свято: панель одягнена", state.snapshot()["festive"] is True)
+        twitch.settings.festive = False
+        check("свято: вимикач діє", state.snapshot()["festive"] is False)
+        twitch.settings.festive = True
+    for day, wanted in ((date(2026, 12, 19), False), (date(2026, 12, 20), True),
+                        (date(2027, 1, 1), True), (date(2027, 1, 10), True),
+                        (date(2027, 1, 11), False), (date(2027, 7, 1), False)):
+        check(f"свято: {day:%d.%m}", season(day) is wanted)
 
     # Ключ, якого сервер не передав, людина побачила б на екрані сирим.
     web = Path(__file__).resolve().parents[2] / "webui"

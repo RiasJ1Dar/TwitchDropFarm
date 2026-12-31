@@ -65,10 +65,12 @@ from core.events import (
     WebsocketStatus,
     WindowVisibility,
 )
+from core.festive import season
 from core.i18n import NAMES, t
 from core.toolbox import human_size, plural
 from gui.choice import Choice, Pages
 from gui.components.side_column import SideColumnMixin
+from gui.garland import Garland
 from gui.progress import ProgressMixin
 from gui.pulse import PulseDot
 from gui.scale import face, px, tk_face, use
@@ -194,6 +196,7 @@ class GUI(
         # Переливчаста смуга: окремий цикл, який крутиться лише коли її обрали.
         self._rainbow_phase = 0.0
         self._rainbow_job: str | None = None
+        self.garland: Garland | None = None
         self.root.protocol("WM_DELETE_WINDOW", self.on_window_x)
         self._set_window_icon()
         self._apply_theme()
@@ -348,6 +351,8 @@ class GUI(
         if getattr(self, "log", None) is None:
             return  # вікно ще будується
         self._colour_log()
+        if self.garland is not None:
+            self.garland.recolour(background=self.palette["bg"], wire=self.palette["muted"])
         self.confetti.recolour(background=self.cards["card"],
                                colours=self._confetti_colours())
         # Мітка стану фарбується лише на зміну — змушуємо повторити.
@@ -365,6 +370,7 @@ class GUI(
         """Шапка, сторінки, рядок стану."""
         head = ctk.CTkFrame(self.root, fg_color="transparent")
         head.pack(fill="x", padx=20, pady=(16, 12))
+        self._head = head
         foot = ctk.CTkFrame(self.root, fg_color="transparent")
         foot.pack(side="bottom", fill="x", padx=20, pady=(4, 8))
         body = ctk.CTkFrame(self.root, fg_color="transparent")
@@ -385,10 +391,27 @@ class GUI(
                            partial(self._open_page, name))
         self._set_farm_state("idle")
         self._apply_progress_style()
+        self._festive_hourly()
         # Вужче за шапку вікно не стискаємо: довгі назви є не в кожній мові,
         # тому міряємо, а не вгадуємо.
         self.root.update_idletasks()
         self.root.minsize(max(px(940), head.winfo_reqwidth() + px(40)), px(600))
+
+    def _apply_festive(self) -> None:
+        """Вішає гірлянду над шапкою або знімає її."""
+        wanted = self._twitch.settings.festive and season()
+        if wanted and self.garland is None:
+            self.garland = Garland(self.root, background=self.palette["bg"],
+                                   wire=self.palette["muted"])
+            self.garland.pack(fill="x", before=self._head)
+        elif not wanted and self.garland is not None:
+            self.garland.destroy()
+            self.garland = None
+
+    def _festive_hourly(self) -> None:
+        """Програма працює тижнями: свято починається й минає без перезапуску."""
+        self._apply_festive()
+        self.root.after(60 * 60 * 1000, self._festive_hourly)
 
     def _open_page(self, name: str, _event: object) -> None:
         self.tabs.set(name)
@@ -658,6 +681,7 @@ class GUI(
         settings.hint_links = tab.hints_var.get()
         settings.primary_pc = tab.primary_var.get()
         settings.progress_style = "rainbow" if tab.rainbow_var.get() else "state"
+        settings.festive = tab.festive_var.get()
         settings.skip_hopeless = tab.hopeless_var.get()
         settings.keep_log = tab.keeplog_var.get()
         settings.log_dir = tab.logdir_var.get().strip()
@@ -668,6 +692,7 @@ class GUI(
         self._load_palette(settings.dark_theme)
         self._apply_theme()
         self._apply_progress_style()
+        self._apply_festive()
         if ((settings.drop_images != images_were and settings.drop_images)
                 or choice_was != (settings.farm_cosmetics, settings.items_first)):
             # щойно ввімкнули — перечитуємо інвентар, інакше картинки

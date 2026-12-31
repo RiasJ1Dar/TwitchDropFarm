@@ -357,6 +357,17 @@ def run_smoke_tests() -> int:
             check(f"веселка {'увімкнена' if on else 'вимкнена'}",
                   (gui._rainbow_job is not None) == on)
 
+        for on in (True, False):
+            tab.festive_var.set(on)
+            with patch("gui.app.season", return_value=True):
+                gui._misc_changed()
+            gui.root.update()
+            check(f"гірлянда {'висить' if on else 'знята'}", (gui.garland is not None) == on)
+        tab.festive_var.set(True)
+        with patch("gui.app.season", return_value=False):
+            gui._misc_changed()
+        check("поза сезоном гірлянди немає", gui.garland is None)
+
         print("\n[6] Прогін усіх 21 подій шини через SHOW")
         ch_snap = ChannelSnapshot(
             id=101,

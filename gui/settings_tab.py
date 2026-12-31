@@ -51,6 +51,7 @@ class SettingsTab:
     block_list: tk.Listbox
     boot_var: tk.BooleanVar
     dark_var: tk.BooleanVar
+    festive_var: tk.BooleanVar
     discord_entry: ctk.CTkEntry
     hints_var: tk.BooleanVar
     hopeless_var: tk.BooleanVar
@@ -223,6 +224,9 @@ class SettingsTab:
         self.rainbow_var = tk.BooleanVar(value=settings.progress_style == "rainbow")
         gui._switch_row(page, t("progress_rainbow"), self.rainbow_var, gui._misc_changed,
                         t("progress_rainbow_hint"))
+        self.festive_var = tk.BooleanVar(value=settings.festive)
+        gui._switch_row(page, t("festive"), self.festive_var, gui._misc_changed,
+                        t("festive_hint"))
         self.images_var = tk.BooleanVar(value=settings.drop_images)
         gui._switch_row(page, t("drop_images"), self.images_var, gui._misc_changed,
                         t("image_cache_hint"))

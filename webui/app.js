@@ -61,8 +61,22 @@ function theme(palette){
   for(let step=0;step<10&&contrast(text,palette.hover)<4.5;step++)text=mix(text,palette.fg,.15);
   root.style.setProperty("--accent-text",text);
   root.style.setProperty("--on-accent",contrast("#ffffff",palette.accent)>=contrast("#15131c",palette.accent)||contrast("#ffffff",palette.accent)>=4.5?"#ffffff":"#15131c");
-  root.style.colorScheme=luminance(palette.page)>.4?"light":"dark";
+  const light=luminance(palette.page)>.4;
+  root.style.colorScheme=light?"light":"dark";root.style.setProperty("--snow",light?"#8fa8dc":"#ffffff");
   document.querySelector("meta[name=theme-color]").content=palette.page;
+}
+
+/* ---- свято ---- */
+function festive(data){
+  document.body.classList.toggle("festive",data.festive);
+  $("version").textContent="v"+data.version+(data.festive?" · "+t("festive_greeting"):"");
+  if(!data.festive||$("snow").childElementCount)return;
+  for(let i=0;i<18;i++){
+    const flake=element("i"), size=2+Math.random()*4, time=9+Math.random()*10, look=flake.style;
+    look.width=look.height=size+"px";look.left=Math.random()*100+"%";look.opacity=.25+Math.random()*.4;
+    look.animationDuration=time+"s";look.animationDelay=-Math.random()*time+"s";look.setProperty("--drift",(Math.random()*80-40)+"px");
+    $("snow").append(flake);
+  }
 }
 
 /* ---- вкладки ---- */
@@ -149,7 +163,7 @@ function preferences(value){
 }
 function render(data){
   last=data;authenticated(true);document.body.classList.remove("stale");$("connection").hidden=true;
-  theme(data.palette);hero(data);side(data);inventory(data);journal(data);preferences(data.preferences);
+  theme(data.palette);festive(data);hero(data);side(data);inventory(data);journal(data);preferences(data.preferences);
   $("updated").textContent=t("panel_updated")+": "+new Date(data.at).toLocaleTimeString();
 }
 
