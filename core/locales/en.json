@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} min",
   "inv_past": "ended",
   "inv_soon": "soon",
+  "items_first": "Items first, then badges",
   "keep_log": "Keep a log",
   "language": "Language",
   "language_auto": "Auto (Windows language)",

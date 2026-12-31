@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} min",
   "inv_past": "passée",
   "inv_soon": "bientôt",
+  "items_first": "D’abord les objets, puis les badges",
   "keep_log": "Tenir un journal",
   "language": "Langue",
   "language_auto": "Auto (langue de Windows)",

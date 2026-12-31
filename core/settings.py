@@ -56,6 +56,8 @@ class ConfigShape(TypedDict):
     autostart: bool
     tray_notifications: bool
     farm_cosmetics: bool
+    # Спершу ігрові предмети, а значки й емоції — коли предметів немає.
+    items_first: bool
     verify_channel_drops: bool
     drop_images: bool
     check_updates: bool
@@ -120,6 +122,7 @@ DEFAULTS: ConfigShape = {
     "autostart": False,
     "tray_notifications": True,
     "farm_cosmetics": False,
+    "items_first": True,
     "verify_channel_drops": False,
     # Типово вимкнено: програма мовчазна за задумом, і ходити в мережу заради
     # картинок має лише тоді, коли про це попросили.

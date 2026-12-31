@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} min",
   "inv_past": "pasada",
   "inv_soon": "pronto",
+  "items_first": "Primero objetos, luego insignias",
   "keep_log": "Guardar registro",
   "language": "Idioma",
   "language_auto": "Auto (idioma de Windows)",

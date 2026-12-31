@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} Min",
   "inv_past": "vorbei",
   "inv_soon": "bald",
+  "items_first": "Zuerst Gegenstände, dann Abzeichen",
   "keep_log": "Protokoll führen",
   "language": "Sprache",
   "language_auto": "Auto (Windows-Sprache)",

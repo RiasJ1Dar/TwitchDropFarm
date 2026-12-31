@@ -27,6 +27,7 @@ class SettingsTab:
     _lang_codes: list[str]
     autostart_var: tk.BooleanVar
     badges_var: tk.BooleanVar
+    items_var: tk.BooleanVar
     block_entry: ctk.CTkEntry
     block_list: tk.Listbox
     boot_var: tk.BooleanVar
@@ -203,6 +204,10 @@ class SettingsTab:
         self.badges_var = tk.BooleanVar(value=settings.farm_cosmetics)
         gui._switch(
             misc, t("farm_cosmetics"), self.badges_var, gui._misc_changed
+        ).pack(anchor="w", pady=3)
+        self.items_var = tk.BooleanVar(value=settings.items_first)
+        gui._switch(
+            misc, t("items_first"), self.items_var, gui._misc_changed
         ).pack(anchor="w", pady=3)
         self.autostart_var = tk.BooleanVar(value=settings.start_in_tray)
         gui._switch(

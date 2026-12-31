@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} 分钟",
   "inv_past": "已结束",
   "inv_soon": "即将开始",
+  "items_first": "先领物品，再领徽章",
   "keep_log": "记录日志",
   "language": "语言",
   "language_auto": "自动（Windows 语言）",

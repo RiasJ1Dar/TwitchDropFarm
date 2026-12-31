@@ -29,6 +29,8 @@ class CampaignCandidate:
     hopeless: bool
     eligible: bool
     rescue: bool
+    # лишився предмет для гри, а не тільки значок чи емоція
+    item_left: bool = True
 
 
 @dataclass(frozen=True)
@@ -37,6 +39,7 @@ class SelectionPolicy:
     priority: tuple[str, ...] = ()
     excluded: frozenset[str] = frozenset()
     skip_hopeless: bool = False
+    items_first: bool = False
 
 
 class SkipReason(Enum):
@@ -78,6 +81,12 @@ def select_games(candidates: Sequence[CampaignCandidate], policy: SelectionPolic
     # Рятуємо вкладені хвилини, зберігаючи звичайний порядок усередині груп.
     # 31.08 без цього згорів Anniversary Store #9 Drop 2 на 206/240.
     ordered.sort(key=lambda c: not c.rescue)
+
+    # Предмет потрібен у грі, значок — лише прикраса на Twitch. Тому це
+    # сильніше і за список пріоритету, і за порятунок: врятований значок не
+    # вартий предмета, на який через нього забракло часу.
+    if policy.items_first:
+        ordered.sort(key=lambda c: not c.item_left)
 
     chosen: list[Game] = []
     skipped: list[SkippedCampaign] = []

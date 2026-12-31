@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} min",
   "inv_past": "minęła",
   "inv_soon": "wkrótce",
+  "items_first": "Najpierw przedmioty, potem odznaki",
   "keep_log": "Prowadź dziennik",
   "language": "Język",
   "language_auto": "Auto (język Windows)",

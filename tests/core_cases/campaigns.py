@@ -29,6 +29,7 @@ def selection_checks() -> None:
                        "name": game or name}),
             not_started=False, all_drops=[], closes_at=now + timedelta(days=days),
             slack=slack, linked=linked, has_real_item=real, hopeless=hopeless,
+            item_left=real,
             farmable_before=lambda _time: True,
         )
 
@@ -37,6 +38,7 @@ def selection_checks() -> None:
     def select(mode, *, priority=(), exclude=(), skip=False, rescue=(), campaigns=None):
         twitch.settings = types.SimpleNamespace(
             farm_mode=mode, priority=list(priority), exclude=list(exclude), skip_hopeless=skip,
+            items_first=False,
         )
         twitch.campaigns = campaigns if campaigns is not None else [a, b, c]
         twitch._needs_rescue = lambda item: item.id in rescue

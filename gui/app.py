@@ -712,7 +712,9 @@ class GUI(
     def _misc_changed(self) -> None:
         settings = self._twitch.settings
         tab = self.settings_tab
+        choice_was = (settings.farm_cosmetics, settings.items_first)
         settings.farm_cosmetics = tab.badges_var.get()
+        settings.items_first = tab.items_var.get()
         settings.start_in_tray = tab.autostart_var.get()
         settings.dark_theme = tab.dark_var.get()
         images_were = settings.drop_images
@@ -731,9 +733,11 @@ class GUI(
         self._load_palette(settings.dark_theme)
         self._apply_theme()
         self._apply_progress_style()
-        if settings.drop_images != images_were and settings.drop_images:
+        if ((settings.drop_images != images_were and settings.drop_images)
+                or choice_was != (settings.farm_cosmetics, settings.items_first)):
             # щойно ввімкнули — перечитуємо інвентар, інакше картинки
-            # з'явились би аж за годину, разом із наступним оновленням
+            # з'явились би аж за годину, разом із наступним оновленням;
+            # те саме з вибором «предмети чи значки»
             self._send(CommandType.RELOAD)
 
 

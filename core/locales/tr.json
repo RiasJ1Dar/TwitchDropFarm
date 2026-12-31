@@ -65,6 +65,7 @@
   "inv_min": "{have}/{need} dk",
   "inv_past": "bitti",
   "inv_soon": "yakında",
+  "items_first": "Önce eşyalar, sonra rozetler",
   "keep_log": "Günlük tut",
   "language": "Dil",
   "language_auto": "Otomatik (Windows dili)",

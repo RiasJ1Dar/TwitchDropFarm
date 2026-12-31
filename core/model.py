@@ -421,6 +421,20 @@ class Campaign:
             for reward in drop.rewards
         )
 
+    @property
+    def item_left(self) -> bool:
+        """Чи лишився тут незабраний ігровий предмет, який дають за перегляд.
+
+        Не те саме, що `has_real_item`: предмет могли вже забрати, і далі
+        кампанія дає тільки значок. Без кешу — стан міняється з кожним клеймом.
+        """
+        return any(
+            not reward.kind.cosmetic
+            for drop in self.all_drops
+            if not drop.taken and drop.required_minutes > 0
+            for reward in drop.rewards
+        )
+
     @cached_property
     def only_cosmetics(self) -> bool:
         """Кешується з тієї ж причини, що й `has_real_item`: цей перебір

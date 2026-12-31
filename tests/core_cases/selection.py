@@ -47,6 +47,16 @@ def pure_selection_checks() -> None:
     rescued = [a, b, replace(c, rescue=True)]
     check("рятівний пріоритет зберігає порядок решти",
           names(choose(soonest, rescued)) == ["C", "B", "A"])
+    badge = replace(b, item_left=False)
+    first = SelectionPolicy(FarmMode.SOONEST_END, ("B",), items_first=True)
+    check("предмети йдуть перед значками, навіть пріоритетними",
+          names(choose(first, [a, badge, c])) == ["A", "C", "B"])
+    check("порятунок значка предмета не переганяє",
+          names(choose(first, [a, replace(badge, rescue=True), c])) == ["A", "C", "B"])
+    check("вимикач повертає звичайний порядок",
+          names(choose(replace(first, items_first=False), [a, badge, c])) == ["B", "A", "C"])
+    check("коли предметів немає, значки фармляться",
+          names(choose(first, [replace(a, eligible=False), badge])) == ["B"])
     check("вхідний список не пересортовано", original == [a, b, c])
     check("час рішення передано явно", choose(soonest).evaluated_at == now)
     check("порожній знімок дає порожнє рішення", not choose(soonest, []).games)

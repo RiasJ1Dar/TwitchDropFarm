@@ -1428,6 +1428,7 @@ class Miner:
         policy = SelectionPolicy(
             mode=mode, priority=tuple(self.settings.priority),
             excluded=frozenset(self.settings.exclude), skip_hopeless=self.settings.skip_hopeless,
+            items_first=self.settings.items_first,
         )
         # Придатність лишається відповідальністю моделі. Політика отримує
         # готові значення після claim, не Miner і не callbacks із мережею.
@@ -1438,6 +1439,7 @@ class Miner:
             has_real_item=c.has_real_item if mode is FarmMode.LINKED_ONLY else False,
             hopeless=c.hopeless if policy.skip_hopeless else False,
             eligible=c.farmable_before(soon), rescue=self._needs_rescue(c),
+            item_left=c.item_left,
         ) for c in self.campaigns]
         result = select_games(candidates, policy, now=now)
         for skipped in result.skipped:
