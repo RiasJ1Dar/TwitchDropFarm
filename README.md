@@ -22,7 +22,7 @@ Chromium). Автооновлення — лише для Windows `.exe`.
 - **Обирає сама.** Чотири режими: за списком пріоритету, за найближчим
   дедлайном, за найщільнішим збігом (щоб устигнути якнайбільше) або лише те, до
   чого акаунт прив'язаний і де дають справжній предмет.
-- **Тримає до 198 каналів під наглядом** через PubSub і перемикається, коли
+- **Тримає до 394 каналів під наглядом** через PubSub і перемикається, коли
   стрім гасне.
 - **Забирає дропи автоматично** й одразу переходить до наступного.
 - **Вікно** з чотирма вкладками: Майнінг, Канали, Інвентар, Налаштування.
@@ -30,6 +30,11 @@ Chromium). Автооновлення — лише для Windows `.exe`.
   з GUI, на Linux/macOS вручну ([docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)).
 - **Telegram-бот**: стан, інвентар, кампанії, пауза/продовження, перемикання
   каналу, керування пріоритетом, повний перезапуск — кнопками або командами.
+- **Два комп'ютери з одним акаунтом** (з 1.4): копії програми домовляються через спільного
+  Telegram-бота, і фармить лише одна. Основний комп'ютер можна позначити в
+  налаштуваннях — тоді другий працює, тільки коли основний не в мережі.
+- **Розклад фарму й режим простою** (з 1.4): години, коли фармити, і канали, які
+  дивитись, коли дропів немає.
 - **Переживає збої**: обрив мережі, зникнення DNS, сон комп'ютера, транзиторні
   помилки Twitch. У крайньому разі перезапускає сама себе.
 - **Помічає застій**: якщо хвилини перестали капати (наприклад, цим же акаунтом
@@ -47,16 +52,16 @@ Chromium). Автооновлення — лише для Windows `.exe`.
 - Python 3.10+ — щоб запускати з вихідників або збирати бінарник
 - Edge, Chrome або Chromium — лише для першого входу
 
-## Завантаження (v1.3.1)
+## Завантаження (v1.3.2)
 
-Реліз: [v1.3.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.1).
+Реліз: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
 
 | Платформа | Файл |
 |---|---|
-| Windows — установник | [TwitchDropFarm-Setup-1.3.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-Setup-1.3.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm.exe) (автооновлення) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-macos) (архітектура CI, зараз Apple Silicon) |
+| Windows — установник | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (автооновлення) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) (архітектура CI, зараз Apple Silicon) |
 
 `manifest.json` у релізі — лише для автооновлення Windows; його не треба качати вручну.
 Linux/macOS без автооновлення. На macOS перший запуск непідписаного бінарника —
@@ -96,7 +101,7 @@ chmod +x TwitchDropFarm-macos && ./TwitchDropFarm-macos
 |---|---|
 | `--console` | без вікна, лише консоль — для сервера чи автозапуску |
 | `--tray` | стартувати згорнутим у трей |
-| `--log` | писати `log.txt` |
+| `--log` | вести журнал, навіть якщо його вимкнено в налаштуваннях |
 | `-v`, `-vv`, `-vvv` | більше подробиць у логах (можна повторювати) |
 | `--auth-only` | лише авторизуватись і вийти |
 | `--dump-inventory` | показати всі кампанії та дропи і вийти |
@@ -114,8 +119,10 @@ chmod +x TwitchDropFarm-macos && ./TwitchDropFarm-macos
 | `language` | `uk` типово; також `en`, `es`, `pt`, `de`, `fr`, `pl`, `tr`, `zh`; `auto` — мова Windows. Бот тією ж мовою, що й вікно |
 | `priority` | список ігор у порядку переваги |
 | `exclude` | ігри, які не чіпати |
-| `farm_cosmetics` | брати кампанії, де дають лише значки та емоції |
-| `verify_channel_drops` | перевіряти в кожного каналу, чи справді ввімкнені drops (повільніше, надійніше) |
+| `farm_cosmetics` | брати кампанії, де дають лише значки та емоції (крім режиму `3`) |
+| `items_first` | спершу ігрові предмети, а значки — коли предметів немає (з 1.4, типово ввімкнено) |
+| `verify_channel_drops` | додатково питати Twitch про дропи на кожному каналі. Типово вимкнено: перевірка часом помиляється й відкидає придатні канали |
+| `primary_pc` | цей комп'ютер основний: поки він у мережі, копія на іншому чекає (з 1.4, потрібен спільний Telegram-бот) |
 | `start_in_tray` | стартувати згорнутим |
 | `tray_notifications` | спливні сповіщення |
 | `dark_theme` | темна тема вікна |
@@ -166,8 +173,8 @@ chmod +x TwitchDropFarm-macos && ./TwitchDropFarm-macos
 auth.json        токен Twitch
 cookies.jar      cookie
 settings.json    налаштування
-log.txt          журнал (з --log)
-lock.file        захист від двох копій одночасно
+log.txt          журнал: «Документи/TwitchDropFarm», а не ця тека
+lock.file        захист від двох копій на одному комп'ютері
 browser_profile  профіль браузера для входу
 ```
 
@@ -221,7 +228,7 @@ notify/         Telegram
 ```
 
 Поділ навмисний: `protocol` описує те, що диктує Twitch (хеші persisted-запитів
-GraphQL, формат події `minute-watched`, назви топіків), `config` — те, що
+GraphQL, спосіб HLS-перегляду, назви топіків), `config` — те, що
 вирішили ми. Змішувати їх означає не розуміти, що з цього можна змінювати.
 
 Керування браузером зроблене власним клієнтом Chrome DevTools Protocol поверх
@@ -230,7 +237,7 @@ GraphQL, формат події `minute-watched`, назви топіків), `
 
 ## Обмеження
 
-- Автозапуск з GUI — лише Windows. Linux/macOS: GUI+трей з бінарника v1.3.1;
+- Автозапуск з GUI — лише Windows. Linux/macOS: GUI+трей з бінарника v1.3.2;
   автозапуск вручну — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   автооновлення немає.
 - Snap Chromium на Linux часто не стартує з нашим `--user-data-dir`. Краще
@@ -259,4 +266,4 @@ env\Scripts\python.exe tools\build_installer.py
 ```
 
 Якщо компілятор розміщено нестандартно, передайте `--iscc <шлях до ISCC.exe>`.
-Установник з’явиться в `dist\TwitchDropFarm-Setup-1.3.1.exe`; дані користувача до нього не входять.
+Установник з’явиться в `dist\TwitchDropFarm-Setup-1.3.2.exe`; дані користувача до нього не входять.

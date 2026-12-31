@@ -23,7 +23,7 @@ Windows `.exe` only.
 - **Chooses on its own.** Four modes: by priority list, by nearest deadline, by
   tightest fit (to finish as many campaigns as possible), or only what your
   account is linked to and where a real in-game item is granted.
-- **Keeps up to 198 channels under watch** over PubSub and switches when a
+- **Keeps up to 394 channels under watch** over PubSub and switches when a
   stream goes down.
 - **Claims drops automatically** and moves straight on to the next one.
 - **A window** with four tabs: Mining, Channels, Inventory, Settings.
@@ -31,6 +31,11 @@ Windows `.exe` only.
   GUI, on Linux/macOS manually ([docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)).
 - **Telegram bot**: status, inventory, campaigns, pause/resume, channel
   switching, priority management, full restart — by buttons or commands.
+- **Two computers, one account** (since 1.4): copies of the program agree through
+  a shared Telegram bot, so only one farms. You can mark the main computer in
+  Settings — the other one then works only while the main one is offline.
+- **Farm schedule and idle mode** (since 1.4): the hours to farm, and the channels
+  to watch when there are no drops.
 - **Survives failures**: network loss, DNS disappearing, the computer sleeping,
   transient Twitch errors. In the worst case it restarts itself.
 - **Notices stalls**: if minutes stop accruing (for example, because the same
@@ -48,16 +53,16 @@ Windows `.exe` only.
 - Python 3.10+ — to run from source or build a binary
 - Edge, Chrome, or Chromium — only for the first sign-in
 
-## Download (v1.3.1)
+## Download (v1.3.2)
 
-Release: [v1.3.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.1).
+Release: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
 
 | Platform | File |
 |---|---|
-| Windows — installer | [TwitchDropFarm-Setup-1.3.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-Setup-1.3.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm.exe) (auto-update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
+| Windows — installer | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (auto-update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
 
 `manifest.json` in the release is for Windows auto-update only — do not download it
 by hand. Linux/macOS have no auto-update. On macOS, open an unsigned binary via
@@ -93,7 +98,7 @@ sign-in the token is stored and never asked for again.
 |---|---|
 | `--console` | no window, console only — for a server or autostart |
 | `--tray` | start minimised to tray |
-| `--log` | write `log.txt` |
+| `--log` | keep the log even if it is turned off in Settings |
 | `-v`, `-vv`, `-vvv` | more detail in logs (repeatable) |
 | `--auth-only` | authenticate and exit |
 | `--dump-inventory` | print all campaigns and drops, then exit |
@@ -112,8 +117,10 @@ automatically on first launch. Sample:
 | `language` | `uk` by default; also `en`, `es`, `pt`, `de`, `fr`, `pl`, `tr`, `zh`; `auto` — Windows language. The bot follows the window |
 | `priority` | games in order of preference |
 | `exclude` | games to leave alone |
-| `farm_cosmetics` | accept campaigns that only grant badges and emotes |
-| `verify_channel_drops` | check every channel for drops actually being enabled (slower, more reliable) |
+| `farm_cosmetics` | accept campaigns that only grant badges and emotes (not in mode `3`) |
+| `items_first` | in-game items first, badges only when there are no items (since 1.4, on by default) |
+| `verify_channel_drops` | additionally ask Twitch about drops on every channel. Off by default: the check is sometimes wrong and rejects suitable channels |
+| `primary_pc` | this is the main computer: while it is online, the copy on the other one waits (since 1.4, needs a shared Telegram bot) |
 | `start_in_tray` | start minimised |
 | `tray_notifications` | pop-up notifications |
 | `dark_theme` | dark window theme |
@@ -165,8 +172,8 @@ buttons.
 auth.json        Twitch token
 cookies.jar      cookies
 settings.json    settings
-log.txt          log (with --log)
-lock.file        guard against two copies at once
+log.txt          log: in Documents/TwitchDropFarm, not here
+lock.file        guard against two copies on one computer
 browser_profile  browser profile used for sign-in
 ```
 
@@ -221,7 +228,7 @@ notify/         Telegram
 ```
 
 The split is deliberate: `protocol` describes what Twitch dictates (GraphQL
-persisted-query hashes, the `minute-watched` event format, topic names), while
+persisted-query hashes, the way HLS watching is reported, topic names), while
 `config` holds what we decided. Mixing them means not knowing which of the two
 you are allowed to change.
 
@@ -231,7 +238,7 @@ their own, and the project's requirement is one self-contained binary per platfo
 
 ## Limitations
 
-- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.3.1
+- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.3.2
   binary; manual autostart — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   no auto-update.
 - Snap Chromium on Linux often fails with our `--user-data-dir`. Prefer Google

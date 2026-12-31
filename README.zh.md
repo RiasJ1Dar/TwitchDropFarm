@@ -19,12 +19,15 @@
 - **来不及时提前告知**：如果剩余时间少于还需要的观看分钟数，它会提前说明。
 - **自己做选择。** 四种模式：按优先级列表、按最近截止时间、按最紧凑匹配（尽量多完成几个
   活动），或者只做账号已绑定、且发放真实道具的活动。
-- **通过 PubSub 同时盯住多达 198 个频道**，直播一停就切换。
+- **通过 PubSub 同时盯住多达 394 个频道**，直播一停就切换。
 - **自动领取掉落**，随即转向下一个。
 - **窗口**分四个标签页：挖矿、频道、库存、设置。
 - **系统托盘**：最小化、通知、后台启动。
 - **Telegram 机器人**：状态、库存、活动、暂停/继续、切换频道、管理优先级、完全重启——用
   按钮或命令都行。
+- **两台电脑共用一个账号**（1.4 起）：各个程序通过同一个 Telegram 机器人协调，只有一个在挖取。
+  可以在设置中标记主电脑，这样另一台只在主电脑离线时工作。
+- **挖取时间表和空闲模式**（1.4 起）：设定挖取时段，以及没有掉落时观看的频道。
 - **扛得住故障**：断网、DNS 消失、电脑睡眠、Twitch 的临时错误。万不得已时会自行重启。
 - **发现停滞**：如果分钟数不再增加（例如同一个账号正在别处手动看 Twitch），它会讲出来，
   而不是闷声不响。
@@ -39,16 +42,16 @@
 - Python 3.10+ —— 从源码运行或构建二进制
 - Edge、Chrome 或 Chromium —— 仅用于首次登录
 
-## 下载（v1.3.1）
+## 下载（v1.3.2）
 
-发布页：[v1.3.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.1)。
+发布页：[v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2)。
 
 | 平台 | 文件 |
 |---|---|
-| Windows — 安装程序 | [TwitchDropFarm-Setup-1.3.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-Setup-1.3.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm.exe)（自动更新） |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-macos) |
+| Windows — 安装程序 | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe)（自动更新） |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
 
 `manifest.json` 仅用于 Windows 自动更新。Linux/macOS 无自动更新。手动开机启动见 [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)。
 
@@ -76,7 +79,7 @@ dist\TwitchDropFarm.exe
 |---|---|
 | `--console` | 无窗口，只用控制台——适合服务器或开机自启 |
 | `--tray` | 启动时最小化到托盘 |
-| `--log` | 写入 `log.txt` |
+| `--log` | 即使在设置中关闭了日志，也写入日志 |
 | `-v`、`-vv`、`-vvv` | 日志更详细（可重复） |
 | `--auth-only` | 仅完成认证后退出 |
 | `--dump-inventory` | 打印全部活动与掉落后退出 |
@@ -95,7 +98,9 @@ dist\TwitchDropFarm.exe
 | `priority` | 按偏好排序的游戏列表 |
 | `exclude` | 不去碰的游戏 |
 | `farm_cosmetics` | 接受只发徽章和表情的活动 |
-| `verify_channel_drops` | 逐个频道核实掉落是否真的开启（更慢，更可靠） |
+| `items_first` | 先领游戏物品，没有物品时才领徽章（1.4 起，默认开启） |
+| `verify_channel_drops` | 额外向 Twitch 查询每个频道的掉落。默认关闭：该检查有时会出错，排除可用的频道 |
+| `primary_pc` | 这是主电脑：它在线时，另一台上的程序会等待（1.4 起，需要同一个 Telegram 机器人） |
 | `start_in_tray` | 启动时最小化 |
 | `tray_notifications` | 弹出通知 |
 | `dark_theme` | 窗口深色主题 |
@@ -143,8 +148,8 @@ dist\TwitchDropFarm.exe
 auth.json        Twitch 令牌
 cookies.jar      cookie
 settings.json    配置
-log.txt          日志（配合 --log）
-lock.file        防止同时运行两份
+log.txt          日志：位于“文档/TwitchDropFarm”，不在此处
+lock.file        防止在同一台电脑上同时运行两份
 browser_profile  用于登录的浏览器配置文件
 ```
 
@@ -192,7 +197,7 @@ notify/         Telegram
 ```
 
 这样切分是有意为之：`protocol` 描述 Twitch 强加的东西（GraphQL persisted query 的哈希、
-`minute-watched` 事件的格式、topic 名称），而 `config` 保存我们自己的决定。把两者混在一起，
+HLS 观看方式、topic 名称），而 `config` 保存我们自己的决定。把两者混在一起，
 就等于分不清哪些是可以改的。
 
 浏览器控制是基于 `aiohttp` 自写的 Chrome DevTools Protocol 客户端。刻意不用 Playwright 和

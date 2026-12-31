@@ -23,13 +23,18 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - **Kendi seçer.** Dört kip: öncelik listesine göre, en yakın bitiş tarihine
   göre, en sıkı uyuma göre (mümkün olduğunca çok kampanyayı bitirmek için) veya
   yalnızca hesabın bağlı olduğu ve gerçek bir eşya verilen kampanyalar.
-- **198 kanala kadar izler** — PubSub üzerinden — ve yayın kapandığında geçiş
+- **394 kanala kadar izler** — PubSub üzerinden — ve yayın kapandığında geçiş
   yapar.
 - **Dropları otomatik alır** ve hemen bir sonrakine geçer.
 - **Dört sekmeli bir pencere**: Toplama, Kanallar, Envanter, Ayarlar.
 - **Sistem tepsisi**: küçültme, bildirimler, arka planda başlatma.
 - **Telegram botu**: durum, envanter, kampanyalar, duraklat/devam et, kanal
   değiştirme, öncelik yönetimi, tam yeniden başlatma — düğmelerle veya komutlarla.
+- **İki bilgisayar, tek hesap** (1.4'ten itibaren): kopyalar aynı Telegram botu üzerinden
+  anlaşır ve yalnızca biri farmlar. Ana bilgisayarı ayarlardan işaretleyebilirsiniz;
+  diğeri yalnızca ana bilgisayar çevrimdışıyken çalışır.
+- **Zaman çizelgesi ve boşta modu** (1.4'ten itibaren): farm saatleri ve drop yokken
+  izlenecek kanallar.
 - **Aksaklıkları atlatır**: ağ kopması, DNS'in kaybolması, bilgisayarın uykuya
   geçmesi, Twitch'in geçici hataları. En kötü durumda kendini yeniden başlatır.
 - **Takılmayı fark eder**: dakikalar birikmeyi bırakırsa (örneğin aynı hesapla
@@ -45,16 +50,16 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - Python 3.10+ — kaynak veya ikili derleme
 - Edge, Chrome veya Chromium — yalnızca ilk giriş için
 
-## İndirme (v1.3.1)
+## İndirme (v1.3.2)
 
-Sürüm: [v1.3.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.1).
+Sürüm: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
 
 | Platform | Dosya |
 |---|---|
-| Windows — yükleyici | [TwitchDropFarm-Setup-1.3.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-Setup-1.3.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm.exe) (otomatik güncelleme) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-macos) |
+| Windows — yükleyici | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (otomatik güncelleme) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
 
 `manifest.json` yalnızca Windows otomatik güncellemesi içindir. Linux/macOS’ta otomatik güncelleme yok. Elle otomatik başlatma: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -83,7 +88,7 @@ yapıldıktan sonra belirteç saklanır ve bir daha sorulmaz.
 |---|---|
 | `--console` | pencere yok, yalnızca konsol — sunucu veya otomatik başlatma için |
 | `--tray` | tepsiye küçültülmüş olarak başla |
-| `--log` | `log.txt` yaz |
+| `--log` | ayarlarda kapalı olsa bile günlük tut |
 | `-v`, `-vv`, `-vvv` | günlüklerde daha çok ayrıntı (tekrarlanabilir) |
 | `--auth-only` | yalnızca kimlik doğrula ve çık |
 | `--dump-inventory` | tüm kampanyaları ve dropları yaz, sonra çık |
@@ -102,7 +107,9 @@ oluşur. Örnek: [`settings.example.json`](settings.example.json).
 | `priority` | oyunlar, tercih sırasına göre |
 | `exclude` | dokunulmayacak oyunlar |
 | `farm_cosmetics` | yalnızca rozet ve emote veren kampanyaları kabul et |
-| `verify_channel_drops` | her kanalda dropların gerçekten açık olduğunu doğrula (daha yavaş, daha güvenilir) |
+| `items_first` | önce oyun eşyaları, eşya yokken rozetler (1.4'ten itibaren, varsayılan olarak açık) |
+| `verify_channel_drops` | her kanalın droplarını Twitch'e ayrıca sor. Varsayılan olarak kapalı: denetim bazen yanılır ve uygun kanalları eler |
+| `primary_pc` | ana bilgisayar bu: çevrimiçiyken diğerindeki kopya bekler (1.4'ten itibaren, aynı Telegram botu gerekir) |
 | `start_in_tray` | küçültülmüş başlat |
 | `tray_notifications` | açılır bildirimler |
 | `dark_theme` | koyu pencere teması |
@@ -152,8 +159,8 @@ Komutlar: `/status`, `/inventory`, `/campaigns`, `/pause`, `/resume`,
 auth.json        Twitch belirteci
 cookies.jar      çerezler
 settings.json    ayarlar
-log.txt          günlük (--log ile)
-lock.file        aynı anda iki kopyaya karşı koruma
+log.txt          günlük: burada değil, Belgeler/TwitchDropFarm içinde
+lock.file        aynı bilgisayarda iki kopyaya karşı koruma
 browser_profile  giriş için kullanılan tarayıcı profili
 ```
 
@@ -204,7 +211,7 @@ notify/         Telegram
 ```
 
 Ayrım bilinçlidir: `protocol`, Twitch'in dayattığını anlatır (GraphQL persisted
-query özetleri, `minute-watched` olayının biçimi, konu adları); `config` ise bizim
+query özetleri, HLS izleme biçimi, konu adları); `config` ise bizim
 kararlarımızı tutar. İkisini karıştırmak, hangisini değiştirebileceğinizi
 bilmemek demektir.
 

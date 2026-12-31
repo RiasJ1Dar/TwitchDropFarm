@@ -24,13 +24,18 @@ Chrome o Chromium. La actualización automática es solo para el `.exe` de Windo
   más cercana, por mejor encaje (para completar tantas campañas como sea
   posible) o solo aquello a lo que tu cuenta está vinculada y donde se entrega un
   objeto real.
-- **Vigila hasta 198 canales** mediante PubSub y cambia cuando un directo se
+- **Vigila hasta 394 canales** mediante PubSub y cambia cuando un directo se
   apaga.
 - **Reclama los drops automáticamente** y pasa de inmediato al siguiente.
 - **Una ventana** con cuatro pestañas: Minado, Canales, Inventario, Ajustes.
 - **Bandeja del sistema**: minimizar, notificaciones, arranque en segundo plano.
 - **Bot de Telegram**: estado, inventario, campañas, pausar/reanudar, cambio de
   canal, gestión de prioridades, reinicio completo — con botones o comandos.
+- **Dos ordenadores con una cuenta** (desde 1.4): las copias se coordinan mediante el
+  mismo bot de Telegram y solo farmea una. Puede marcar el ordenador principal en
+  Ajustes: el otro trabaja solo cuando el principal no está en línea.
+- **Horario y modo de reposo** (desde 1.4): las horas para farmear y los canales que ver
+  cuando no hay drops.
 - **Sobrevive a los fallos**: caída de red, DNS que desaparece, suspensión del
   equipo, errores transitorios de Twitch. En el peor caso se reinicia solo.
 - **Detecta el estancamiento**: si los minutos dejan de acumularse (por ejemplo,
@@ -48,16 +53,16 @@ Chrome o Chromium. La actualización automática es solo para el `.exe` de Windo
 - Python 3.10+ — código fuente o construir el binario
 - Edge, Chrome o Chromium — solo para el primer inicio de sesión
 
-## Descarga (v1.3.1)
+## Descarga (v1.3.2)
 
-Release: [v1.3.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.1).
+Release: [v1.3.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.3.2).
 
 | Plataforma | Archivo |
 |---|---|
-| Windows — instalador | [TwitchDropFarm-Setup-1.3.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-Setup-1.3.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm.exe) (actualización automática) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.1/TwitchDropFarm-macos) |
+| Windows — instalador | [TwitchDropFarm-Setup-1.3.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-Setup-1.3.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm.exe) (actualización automática) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.3.2/TwitchDropFarm-macos) |
 
 `manifest.json` solo para autoactualización en Windows. Linux/macOS sin autoactualización. Arranque automático manual: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -86,7 +91,7 @@ confirmación. Tras iniciar sesión, el token se guarda y no vuelve a pedirse.
 |---|---|
 | `--console` | sin ventana, solo consola — para un servidor o el arranque automático |
 | `--tray` | arrancar minimizado en la bandeja |
-| `--log` | escribir `log.txt` |
+| `--log` | llevar el registro aunque esté desactivado en Ajustes |
 | `-v`, `-vv`, `-vvv` | más detalle en los registros (repetible) |
 | `--auth-only` | autenticarse y salir |
 | `--dump-inventory` | mostrar todas las campañas y drops, y salir |
@@ -106,7 +111,9 @@ primer arranque. Ejemplo:
 | `priority` | juegos por orden de preferencia |
 | `exclude` | juegos que no tocar |
 | `farm_cosmetics` | aceptar campañas que solo dan insignias y emotes |
-| `verify_channel_drops` | comprobar en cada canal si los drops están realmente activos (más lento, más fiable) |
+| `items_first` | primero los objetos del juego; las insignias, cuando no haya objetos (desde 1.4, activado por defecto) |
+| `verify_channel_drops` | preguntar además a Twitch por los drops de cada canal. Desactivado por defecto: la comprobación a veces falla y descarta canales válidos |
+| `primary_pc` | este es el ordenador principal: mientras está en línea, la copia del otro espera (desde 1.4, requiere el mismo bot de Telegram) |
 | `start_in_tray` | arrancar minimizado |
 | `tray_notifications` | notificaciones emergentes |
 | `dark_theme` | tema oscuro de la ventana |
@@ -156,8 +163,8 @@ botón.
 auth.json        token de Twitch
 cookies.jar      cookies
 settings.json    configuración
-log.txt          registro (con --log)
-lock.file        protección contra dos copias a la vez
+log.txt          registro: en Documentos/TwitchDropFarm, no aquí
+lock.file        protección contra dos copias en un mismo ordenador
 browser_profile  perfil del navegador para el inicio de sesión
 ```
 
@@ -208,7 +215,7 @@ notify/         Telegram
 ```
 
 La separación es deliberada: `protocol` describe lo que dicta Twitch (hashes de
-persisted queries de GraphQL, el formato del evento `minute-watched`, nombres de
+persisted queries de GraphQL, la forma del visionado HLS, nombres de
 los topics), mientras que `config` guarda lo que decidimos nosotros. Mezclarlos
 significa no saber cuál de los dos se puede cambiar.
 
