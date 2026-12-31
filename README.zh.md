@@ -14,6 +14,10 @@
 每个平台一个二进制（Windows `.exe`、Linux、macOS），不附带运行时：没有 Node.js、没有 Playwright、也不捆绑浏览器。登录
 时使用系统里已经装好的 Edge、Chrome 或 Chromium。自动更新仅限 Windows `.exe`。
 
+![程序窗口](docs/window.en.png)
+
+*1.4 版的窗口，该版本正在准备发布。图中为示例数据。*
+
 ## 功能
 
 - **来不及时提前告知**：如果剩余时间少于还需要的观看分钟数，它会提前说明。
@@ -21,7 +25,8 @@
   活动），或者只做账号已绑定、且发放真实道具的活动。
 - **通过 PubSub 同时盯住多达 394 个频道**，直播一停就切换。
 - **自动领取掉落**，随即转向下一个。
-- **窗口**分四个标签页：挖矿、频道、库存、设置。
+- **窗口**分四个标签页：挖取、频道、库存、设置。1.4 起全新设计：一眼就能看到正在挖取什么、还剩多久、
+  几点完成。带有频道搜索、库存筛选，以及十二套配色，每套都有深色和浅色。
 - **系统托盘**：最小化、通知、后台启动。
 - **Telegram 机器人**：状态、库存、活动、暂停/继续、切换频道、管理优先级、完全重启——用
   按钮或命令都行。
@@ -104,13 +109,17 @@ dist\TwitchDropFarm.exe
 | `start_in_tray` | 启动时最小化 |
 | `tray_notifications` | 弹出通知 |
 | `dark_theme` | 窗口深色主题 |
+| `theme_preset` | 配色：留空为“Twitch”，或 `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight`（1.4 起共十二套） |
+| `progress_style` | `rainbow` —— 流动的彩虹进度条，`state` —— 颜色表示挖取状态 |
 | `drop_images` | 下载奖励图片并在列表中显示（缓存约 6 MB） |
 | `image_size` | 列表中的图片尺寸，16–96 |
-| `inventory_view` | `list` —— 紧凑列表，`tiles` —— 大图卡片 |
+| `inventory_view` | `list` —— 紧凑列表，`tiles` —— 每个活动一张卡片，列出其奖励 |
 | `browser_path` | 自动探测失败时的浏览器路径 |
 | `proxy` | 请求使用的代理 |
 
-模式和优先级在设置标签页里改更方便，其余的手工改文件。改动文件后需重启才生效。
+几乎所有选项都可以在窗口的“设置”标签页里修改。只能在文件里改的有：
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+以及 Telegram 的细节选项。改动文件后需重启才生效。
 
 ### Telegram
 

@@ -16,6 +16,10 @@ Jeden plik na platformę (Windows `.exe`, Linux, macOS), bez środowisk
 uruchomieniowych obok: bez Node.js, bez Playwrighta, bez przeglądarki w pakiecie.
 Logowanie przez Edge, Chrome lub Chromium. Autoaktualizacja tylko dla Windows `.exe`.
 
+![Okno programu](docs/window.en.png)
+
+*Okno wersji 1.4, która jest przygotowywana. Dane przykładowe.*
+
 ## Co potrafi
 
 - **Ostrzega, gdy nie zdąży**: jeśli do końca kampanii zostało mniej czasu niż
@@ -26,7 +30,10 @@ Logowanie przez Edge, Chrome lub Chromium. Autoaktualizacja tylko dla Windows `.
   prawdziwy przedmiot.
 - **Pilnuje do 394 kanałów** przez PubSub i przełącza się, gdy stream gaśnie.
 - **Odbiera dropy automatycznie** i od razu przechodzi do następnego.
-- **Okno** z czterema zakładkami: Kopanie, Kanały, Ekwipunek, Ustawienia.
+- **Okno** z czterema zakładkami: Mining, Kanały, Ekwipunek, Ustawienia.
+  Nowe od 1.4: od razu widać, co się farmi, ile zostało i o której będzie gotowe.
+  Jest wyszukiwanie kanałów, filtr ekwipunku i dwanaście zestawów kolorów, każdy
+  ciemny i jasny.
 - **Zasobnik systemowy**: minimalizacja, powiadomienia, start w tle.
 - **Bot Telegrama**: stan, ekwipunek, kampanie, pauza/wznowienie, zmiana kanału,
   zarządzanie priorytetami, pełny restart — przyciskami albo poleceniami.
@@ -115,14 +122,17 @@ pierwszym uruchomieniu. Wzór:
 | `start_in_tray` | start zminimalizowany |
 | `tray_notifications` | powiadomienia wyskakujące |
 | `dark_theme` | ciemny motyw okna |
+| `theme_preset` | zestaw kolorów: puste to „Twitch”, albo `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (dwanaście zestawów od 1.4) |
+| `progress_style` | `rainbow` — tęczowy pasek postępu, `state` — kolor pokazuje stan farmienia |
 | `drop_images` | pobierać obrazki nagród i pokazywać je na liście (pamięć podręczna ~6 MB) |
 | `image_size` | rozmiar obrazka na liście, 16–96 |
-| `inventory_view` | `list` — gęsta lista, `tiles` — kafelki z dużymi obrazkami |
+| `inventory_view` | `list` — gęsta lista, `tiles` — karta na każdą kampanię z jej nagrodami |
 | `browser_path` | ścieżka do przeglądarki, jeśli wykrywanie zawiodło |
 | `proxy` | proxy dla zapytań |
 
-Tryb i priorytet wygodniej zmieniać w zakładce ustawień — resztę ręcznie w
-pliku. Zmiany w pliku działają po restarcie.
+Prawie wszystko zmienia się w oknie, w zakładce „Ustawienia”. Tylko w pliku:
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+i szczegóły Telegrama. Zmiany w pliku działają po restarcie.
 
 ### Telegram
 

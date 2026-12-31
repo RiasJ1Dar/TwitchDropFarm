@@ -16,6 +16,10 @@ Um binário por plataforma (Windows `.exe`, Linux, macOS), sem runtimes ao lado:
 sem Node.js, sem Playwright, sem navegador embutido. O login usa Edge, Chrome ou
 Chromium. Atualização automática só no `.exe` Windows.
 
+![Janela do programa](docs/window.en.png)
+
+*A janela da versão 1.4, que está sendo preparada. Dados de exemplo.*
+
 ## O que ele faz
 
 - **Avisa quando não vai dar tempo**: se resta menos tempo do que os minutos de
@@ -26,7 +30,10 @@ Chromium. Atualização automática só no `.exe` Windows.
 - **Mantém até 394 canais sob observação** via PubSub e troca quando uma live
   cai.
 - **Resgata os drops automaticamente** e parte logo para o próximo.
-- **Uma janela** com quatro abas: Mineração, Canais, Inventário, Configurações.
+- **Uma janela** com quatro abas: Mineração, Canais, Inventário, Definições.
+  Nova desde a 1.4: num relance se vê o que está sendo farmado, quanto falta e a que
+  horas fica pronto. Há busca de canais, filtro do inventário e doze conjuntos de
+  cores, cada um escuro e claro.
 - **Bandeja do sistema**: minimizar, notificações, iniciar em segundo plano.
 - **Bot do Telegram**: status, inventário, campanhas, pausar/retomar, troca de
   canal, gestão de prioridades, reinício completo — por botões ou comandos.
@@ -116,14 +123,17 @@ primeira execução. Modelo:
 | `start_in_tray` | iniciar minimizado |
 | `tray_notifications` | notificações pop-up |
 | `dark_theme` | tema escuro da janela |
+| `theme_preset` | conjunto de cores: vazio é “Twitch”, ou `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (doze conjuntos desde a 1.4) |
+| `progress_style` | `rainbow` — barra de progresso arco-íris, `state` — a cor mostra o estado do farm |
 | `drop_images` | baixar as imagens das recompensas e mostrá-las na lista (cache ~6 MB) |
 | `image_size` | tamanho da imagem na lista, 16–96 |
-| `inventory_view` | `list` — lista densa, `tiles` — cartões com imagens grandes |
+| `inventory_view` | `list` — lista densa, `tiles` — um cartão por campanha com as suas recompensas |
 | `browser_path` | caminho do navegador se a detecção automática falhar |
 | `proxy` | proxy para as requisições |
 
-Modo e prioridade são mais fáceis de mudar na aba de configurações; o resto, na
-mão, no arquivo. Mudanças no arquivo valem após reiniciar.
+Quase tudo se muda na janela, na aba “Definições”. Só no arquivo:
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+e os detalhes do Telegram. Mudanças no arquivo valem após reiniciar.
 
 ### Telegram
 

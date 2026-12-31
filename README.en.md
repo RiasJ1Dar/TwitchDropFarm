@@ -17,6 +17,10 @@ it: no Node.js, no Playwright, no bundled browser. Sign-in uses the browser
 already installed on your system (Edge, Chrome, or Chromium). Auto-update is
 Windows `.exe` only.
 
+![Program window](docs/window.en.png)
+
+*The window of version 1.4, which is being prepared for release. Sample data.*
+
 ## What it does
 
 - **Warns when a campaign is out of reach**: if less time is left than the watch minutes still needed, it says so in advance.
@@ -27,6 +31,9 @@ Windows `.exe` only.
   stream goes down.
 - **Claims drops automatically** and moves straight on to the next one.
 - **A window** with four tabs: Mining, Channels, Inventory, Settings.
+  New since 1.4: it shows at a glance what is being farmed, how much is left and when
+  it will be ready. There is a channel search, an inventory filter and twelve colour
+  sets, each both dark and light.
 - **Tray**: minimise, notifications; start with the OS — on Windows from the
   GUI, on Linux/macOS manually ([docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)).
 - **Telegram bot**: status, inventory, campaigns, pause/resume, channel
@@ -124,14 +131,17 @@ automatically on first launch. Sample:
 | `start_in_tray` | start minimised |
 | `tray_notifications` | pop-up notifications |
 | `dark_theme` | dark window theme |
+| `theme_preset` | colour set: empty means “Twitch”, or `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (twelve sets since 1.4) |
+| `progress_style` | `rainbow` — flowing rainbow progress bar, `state` — the colour shows the farm state |
 | `drop_images` | download reward images and show them in the list (~6 MB cache) |
 | `image_size` | image size in the list, 16–96 |
-| `inventory_view` | `list` — dense list, `tiles` — cards with large images |
+| `inventory_view` | `list` — dense list, `tiles` — a card per campaign with its rewards |
 | `browser_path` | path to the browser if auto-detection failed |
 | `proxy` | proxy for requests |
 
-Mode and priority are easier to change on the Settings tab — the rest by hand in
-the file. Changes to the file take effect after a restart.
+Almost everything can be changed in the window, on the Settings tab. Only in the file:
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+and the finer Telegram options. Changes to the file take effect after a restart.
 
 ### Telegram
 

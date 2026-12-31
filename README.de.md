@@ -16,6 +16,10 @@ Ein Binary pro Plattform (Windows `.exe`, Linux, macOS), keine Laufzeitumgebunge
 daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
 über Edge, Chrome oder Chromium. Auto-Update nur für Windows `.exe`.
 
+![Programmfenster](docs/window.en.png)
+
+*Das Fenster der Version 1.4, die gerade vorbereitet wird. Beispieldaten.*
+
 ## Was es kann
 
 - **Warnt, wenn es nicht mehr reicht**: bleibt weniger Zeit übrig als noch
@@ -27,6 +31,9 @@ daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
   endet.
 - **Holt Drops automatisch ab** und geht sofort zum nächsten über.
 - **Ein Fenster** mit vier Reitern: Mining, Kanäle, Inventar, Einstellungen.
+  Neu ab 1.4: Auf einen Blick ist zu sehen, was gefarmt wird, wie viel noch fehlt und
+  wann es fertig ist. Dazu Kanalsuche, Inventarfilter und zwölf Farbsätze, jeder
+  dunkel und hell.
 - **Infobereich**: minimieren, Benachrichtigungen, Start im Hintergrund.
 - **Telegram-Bot**: Status, Inventar, Kampagnen, Pause/Fortsetzen, Kanalwechsel,
   Prioritäten verwalten, vollständiger Neustart — per Schaltfläche oder Befehl.
@@ -117,14 +124,17 @@ Start selbst angelegt. Vorlage:
 | `start_in_tray` | minimiert starten |
 | `tray_notifications` | Einblendungen |
 | `dark_theme` | dunkles Fensterdesign |
+| `theme_preset` | Farbsatz: leer bedeutet „Twitch“, sonst `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (zwölf Sätze ab 1.4) |
+| `progress_style` | `rainbow` — fließender Regenbogenbalken, `state` — die Farbe zeigt den Farmzustand |
 | `drop_images` | Belohnungsbilder laden und in der Liste zeigen (Cache ~6 MB) |
 | `image_size` | Bildgröße in der Liste, 16–96 |
-| `inventory_view` | `list` — dichte Liste, `tiles` — Karten mit großen Bildern |
+| `inventory_view` | `list` — dichte Liste, `tiles` — eine Karte pro Kampagne mit ihren Belohnungen |
 | `browser_path` | Pfad zum Browser, falls die Erkennung fehlschlägt |
 | `proxy` | Proxy für Anfragen |
 
-Modus und Priorität lassen sich bequemer im Einstellungsreiter ändern, den Rest
-von Hand in der Datei. Änderungen an der Datei greifen nach einem Neustart.
+Fast alles lässt sich im Fenster ändern, im Reiter „Einstellungen“. Nur in der Datei:
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+und Telegram-Feinheiten. Änderungen an der Datei greifen nach einem Neustart.
 
 ### Telegram
 

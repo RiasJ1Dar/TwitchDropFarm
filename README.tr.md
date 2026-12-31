@@ -16,6 +16,10 @@ Platform başına bir ikili (Windows `.exe`, Linux, macOS); yanında çalışma 
 ne Node.js, ne Playwright, ne paketlenmiş tarayıcı. Giriş Edge, Chrome veya Chromium ile.
 Otomatik güncelleme yalnızca Windows `.exe` için.
 
+![Program penceresi](docs/window.en.png)
+
+*Hazırlanmakta olan 1.4 sürümünün penceresi. Veriler örnektir.*
+
 ## Neler yapar
 
 - **Yetişemeyeceğini önceden söyler**: kalan süre, hâlâ gereken izleme
@@ -26,7 +30,10 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - **394 kanala kadar izler** — PubSub üzerinden — ve yayın kapandığında geçiş
   yapar.
 - **Dropları otomatik alır** ve hemen bir sonrakine geçer.
-- **Dört sekmeli bir pencere**: Toplama, Kanallar, Envanter, Ayarlar.
+- **Dört sekmeli bir pencere**: Madencilik, Kanallar, Envanter, Ayarlar.
+  1.4 ile yenilendi: neyin toplandığı, ne kadar kaldığı ve saat kaçta hazır olacağı
+  bir bakışta görünür. Kanal arama, envanter filtresi ve her biri koyu ve açık on iki
+  renk takımı var.
 - **Sistem tepsisi**: küçültme, bildirimler, arka planda başlatma.
 - **Telegram botu**: durum, envanter, kampanyalar, duraklat/devam et, kanal
   değiştirme, öncelik yönetimi, tam yeniden başlatma — düğmelerle veya komutlarla.
@@ -113,14 +120,17 @@ oluşur. Örnek: [`settings.example.json`](settings.example.json).
 | `start_in_tray` | küçültülmüş başlat |
 | `tray_notifications` | açılır bildirimler |
 | `dark_theme` | koyu pencere teması |
+| `theme_preset` | renk takımı: boş “Twitch” demektir, ya da `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (on iki takım, 1.4'ten itibaren) |
+| `progress_style` | `rainbow` — gökkuşağı ilerleme çubuğu, `state` — renk farm durumunu gösterir |
 | `drop_images` | ödül görsellerini indir ve listede göster (~6 MB önbellek) |
 | `image_size` | listedeki görsel boyutu, 16–96 |
-| `inventory_view` | `list` — yoğun liste, `tiles` — büyük görselli kartlar |
+| `inventory_view` | `list` — yoğun liste, `tiles` — her kampanya için ödülleriyle bir kart |
 | `browser_path` | otomatik bulma başarısız olursa tarayıcı yolu |
 | `proxy` | istekler için vekil sunucu |
 
-Kip ve öncelik, ayarlar sekmesinden değiştirmek daha rahattır; gerisi dosyada
-elle. Dosyadaki değişiklikler yeniden başlatmadan sonra geçerli olur.
+Neredeyse her şey pencerede, “Ayarlar” sekmesinde değiştirilir. Yalnızca dosyada:
+`proxy`, `browser_path`, `verify_channel_drops`, `tray_notifications`
+ve Telegram ayrıntıları. Dosyadaki değişiklikler yeniden başlatmadan sonra geçerli olur.
 
 ### Telegram
 
