@@ -62,17 +62,17 @@ Chromium. Mise à jour automatique uniquement pour le `.exe` Windows.
 - Python 3.10+ — sources ou construction du binaire
 - Edge, Chrome ou Chromium — uniquement pour la première connexion
 
-## Téléchargement (v1.4)
+## Téléchargement (v1.5)
 
-Release : [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
+Release : [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
 
 | Plateforme | Fichier |
 |---|---|
-| Windows — installateur | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (mise à jour auto) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — installateur | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (mise à jour auto) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` uniquement pour la mise à jour auto Windows. Pas de mise à jour auto sous Linux/macOS. Démarrage automatique manuel : [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -130,6 +130,7 @@ seul au premier démarrage. Modèle :
 | `dark_theme` | thème sombre de la fenêtre |
 | `theme_preset` | jeu de couleurs : vide pour « Twitch », ou `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (douze jeux depuis la 1.4) |
 | `progress_style` | `rainbow` — barre de progression arc-en-ciel, `state` — la couleur indique l'état du farm |
+| `festive` | décor de fête : guirlande et neige du 20 décembre au 10 janvier (depuis la 1.5, activé par défaut) |
 | `drop_images` | télécharger les images des récompenses et les afficher dans la liste (cache ~6 Mo) |
 | `image_size` | taille de l'image dans la liste, 16–96 |
 | `inventory_view` | `list` — liste dense, `tiles` — une carte par campagne avec ses récompenses |

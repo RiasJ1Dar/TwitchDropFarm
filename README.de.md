@@ -61,17 +61,17 @@ daneben: kein Node.js, kein Playwright, kein mitgelieferter Browser. Anmeldung
 - Python 3.10+ — Quelltext oder Binary bauen
 - Edge, Chrome oder Chromium — nur für die erste Anmeldung
 
-## Download (v1.4)
+## Download (v1.5)
 
-Release: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
+Release: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
 
 | Plattform | Datei |
 |---|---|
-| Windows — Installationsprogramm | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (Auto-Update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — Installationsprogramm | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (Auto-Update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` nur für Windows-Auto-Update. Linux/macOS ohne Auto-Update. Autostart manuell: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -129,6 +129,7 @@ Start selbst angelegt. Vorlage:
 | `dark_theme` | dunkles Fensterdesign |
 | `theme_preset` | Farbsatz: leer bedeutet „Twitch“, sonst `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (zwölf Sätze ab 1.4) |
 | `progress_style` | `rainbow` — fließender Regenbogenbalken, `state` — die Farbe zeigt den Farmzustand |
+| `festive` | festliche Dekoration: Lichterkette und Schnee vom 20. Dezember bis 10. Januar (ab 1.5, standardmäßig an) |
 | `drop_images` | Belohnungsbilder laden und in der Liste zeigen (Cache ~6 MB) |
 | `image_size` | Bildgröße in der Liste, 16–96 |
 | `inventory_view` | `list` — dichte Liste, `tiles` — eine Karte pro Kampagne mit ihren Belohnungen |

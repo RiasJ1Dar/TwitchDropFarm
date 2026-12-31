@@ -49,17 +49,17 @@
 - Python 3.10+ —— 从源码运行或构建二进制
 - Edge、Chrome 或 Chromium —— 仅用于首次登录
 
-## 下载（v1.4）
+## 下载（v1.5）
 
-发布页：[v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4)。
+发布页：[v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5)。
 
 | 平台 | 文件 |
 |---|---|
-| Windows — 安装程序 | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe)（自动更新） |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — 安装程序 | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe)（自动更新） |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` 仅用于 Windows 自动更新。Linux/macOS 无自动更新。手动开机启动见 [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)。
 
@@ -114,6 +114,7 @@ dist\TwitchDropFarm.exe
 | `dark_theme` | 窗口深色主题 |
 | `theme_preset` | 配色：留空为“Twitch”，或 `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight`（1.4 起共十二套） |
 | `progress_style` | `rainbow` —— 流动的彩虹进度条，`state` —— 颜色表示挖取状态 |
+| `festive` | 新年装饰：12 月 20 日至 1 月 10 日显示彩灯和雪花（1.5 起，默认开启） |
 | `drop_images` | 下载奖励图片并在列表中显示（缓存约 6 MB） |
 | `image_size` | 列表中的图片尺寸，16–96 |
 | `inventory_view` | `list` —— 紧凑列表，`tiles` —— 每个活动一张卡片，列出其奖励 |

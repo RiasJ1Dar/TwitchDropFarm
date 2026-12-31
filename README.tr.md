@@ -59,17 +59,17 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - Python 3.10+ — kaynak veya ikili derleme
 - Edge, Chrome veya Chromium — yalnızca ilk giriş için
 
-## İndirme (v1.4)
+## İndirme (v1.5)
 
-Sürüm: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
+Sürüm: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
 
 | Platform | Dosya |
 |---|---|
-| Windows — yükleyici | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (otomatik güncelleme) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — yükleyici | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (otomatik güncelleme) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` yalnızca Windows otomatik güncellemesi içindir. Linux/macOS’ta otomatik güncelleme yok. Elle otomatik başlatma: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -125,6 +125,7 @@ oluşur. Örnek: [`settings.example.json`](settings.example.json).
 | `dark_theme` | koyu pencere teması |
 | `theme_preset` | renk takımı: boş “Twitch” demektir, ya da `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (on iki takım, 1.4'ten itibaren) |
 | `progress_style` | `rainbow` — gökkuşağı ilerleme çubuğu, `state` — renk farm durumunu gösterir |
+| `festive` | yılbaşı süslemesi: 20 Aralık – 10 Ocak arası ışıklar ve kar (1.5'ten itibaren, varsayılan olarak açık) |
 | `drop_images` | ödül görsellerini indir ve listede göster (~6 MB önbellek) |
 | `image_size` | listedeki görsel boyutu, 16–96 |
 | `inventory_view` | `list` — yoğun liste, `tiles` — her kampanya için ödülleriyle bir kart |

@@ -26,7 +26,7 @@ final class RemoteClient {
         http.setConnectTimeout(10000);
         http.setReadTimeout(10000);
         http.setRequestProperty("Accept", "application/json");
-        http.setRequestProperty("User-Agent", "TwitchDropFarmRemote/1.4");
+        http.setRequestProperty("User-Agent", "TwitchDropFarmRemote/1.5");
         http.setRequestProperty("tunnl-skip-browser-warning", "1");
         if (cookie != null) http.setRequestProperty("Cookie", cookie);
         if (credential != null) http.setRequestProperty("Authorization", "Bearer " + credential);

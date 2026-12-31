@@ -62,17 +62,17 @@ Windows `.exe` only.
 - Python 3.10+ — to run from source or build a binary
 - Edge, Chrome, or Chromium — only for the first sign-in
 
-## Download (v1.4)
+## Download (v1.5)
 
-Release: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
+Release: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
 
 | Platform | File |
 |---|---|
-| Windows — installer | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (auto-update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — installer | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (auto-update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` in the release is for Windows auto-update only — do not download it
 by hand. Linux/macOS have no auto-update. On macOS, open an unsigned binary via
@@ -136,6 +136,7 @@ automatically on first launch. Sample:
 | `dark_theme` | dark window theme |
 | `theme_preset` | colour set: empty means “Twitch”, or `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (twelve sets since 1.4) |
 | `progress_style` | `rainbow` — flowing rainbow progress bar, `state` — the colour shows the farm state |
+| `festive` | festive look: fairy lights and snow from 20 December to 10 January (since 1.5, on by default) |
 | `drop_images` | download reward images and show them in the list (~6 MB cache) |
 | `image_size` | image size in the list, 16–96 |
 | `inventory_view` | `list` — dense list, `tiles` — a card per campaign with its rewards |
@@ -251,7 +252,7 @@ their own, and the project's requirement is one self-contained binary per platfo
 
 ## Limitations
 
-- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.4
+- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.5
   binary; manual autostart — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   no auto-update.
 - Snap Chromium on Linux often fails with our `--user-data-dir`. Prefer Google

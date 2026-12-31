@@ -61,17 +61,17 @@ Chromium. Atualização automática só no `.exe` Windows.
 - Python 3.10+ — código-fonte ou construir o binário
 - Edge, Chrome ou Chromium — apenas para o primeiro login
 
-## Download (v1.4)
+## Download (v1.5)
 
-Release: [v1.4](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.4).
+Release: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
 
 | Plataforma | Arquivo |
 |---|---|
-| Windows — instalador | [TwitchDropFarm-Setup-1.4.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Setup-1.4.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm.exe) (atualização automática) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.4.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.4/TwitchDropFarm-Remote-1.4.apk) |
+| Windows — instalador | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (atualização automática) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
 
 `manifest.json` só para atualização automática no Windows. Linux/macOS sem atualização automática. Inicialização automática manual: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -128,6 +128,7 @@ primeira execução. Modelo:
 | `dark_theme` | tema escuro da janela |
 | `theme_preset` | conjunto de cores: vazio é “Twitch”, ou `ocean`, `arctic`, `teal`, `forest`, `gold`, `ember`, `cherry`, `rose`, `grape`, `mono`, `midnight` (doze conjuntos desde a 1.4) |
 | `progress_style` | `rainbow` — barra de progresso arco-íris, `state` — a cor mostra o estado do farm |
+| `festive` | decoração festiva: luzes e neve de 20 de dezembro a 10 de janeiro (desde a 1.5, ativado por padrão) |
 | `drop_images` | baixar as imagens das recompensas e mostrá-las na lista (cache ~6 MB) |
 | `image_size` | tamanho da imagem na lista, 16–96 |
 | `inventory_view` | `list` — lista densa, `tiles` — um cartão por campanha com as suas recompensas |
