@@ -1,17 +1,20 @@
 <resources>
     <string name="settings">Einstellungen</string>
-    <string name="bot_token">Bot-Token</string>
-    <string name="chat_id">Private Chat-ID</string>
-    <string name="auto_connect">Suchen und verbinden</string>
     <string name="forget">Verbindung vergessen</string>
-    <string name="searching">Panel wird gesucht…</string>
-    <string name="storage_error">Sicherer Speicher nicht verfügbar. Zugangsdaten erneut eingeben.</string>
-    <string name="discovery_error">Panel nicht verfügbar. Token, Chat-ID, HTTPS und Telegram-Steuerung am PC prüfen. Neuer Versuch in 45 Sekunden.</string>
-    <string name="hint">Keine Telegram-App nötig. Eigenes Bot-Token und private Chat-ID einmal eingeben. Das Token gewährt Bot-Zugriff und wird verschlüsselt gespeichert. Manuelle Adresse unten eingeben.</string>
+    <string name="searching">Verbindung zum Miner…</string>
+    <string name="storage_error">Sicherer Speicher nicht verfügbar. Telefon erneut koppeln.</string>
     <string name="app_name">Twitch Drop Farm Remote</string>
-    <string name="address">Fernsteuerung</string>
-    <string name="connect">Verbinden</string>
-    <string name="invalid_address">Kanäle, Tage und Uhrzeiten prüfen</string>
-    <string name="connection_error">Verbindung zum PC verloren. Erneuter Versuch…</string>
-    <string name="ssl_error">Verbindung zum PC verloren. Erneuter Versuch…</string>
+    <string name="connection_error">PC nicht erreichbar. Miner und HTTPS prüfen. Wiederholung in 45 Sekunden.</string>
+    <string name="ssl_error">HTTPS-Zertifikat ungültig. Verbindung abgebrochen.</string>
+    <string name="pair_hint">Am PC: Einstellungen → Webpanel → Telefon koppeln → Code erstellen. Code innerhalb von 5 Minuten einfügen. Kein Telegram erforderlich.</string>
+    <string name="pair_code">Einmalcode vom PC</string>
+    <string name="device_name">Telefonname</string>
+    <string name="pair_connect">Koppeln und verbinden</string>
+    <string name="retry_connection">Erneut verbinden</string>
+    <string name="forgotten">Lokale Daten entfernt. Telefonzugriff am PC widerrufen.</string>
+    <string name="pair_required">Telefon zuerst mit einem neuen PC-Code koppeln.</string>
+    <string name="invalid_pairing">Code und Telefonnamen prüfen.</string>
+    <string name="pairing">Koppeln…</string>
+    <string name="pair_failed">Kopplung nicht gespeichert. Netzwerk prüfen, neuen Code am PC erstellen und wiederholen. Bereits aufgeführtes Gerät zuerst widerrufen.</string>
+    <string name="device_revoked">Zugriff am PC widerrufen. Neuer Kopplungscode erforderlich.</string>
 </resources>

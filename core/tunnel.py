@@ -15,6 +15,9 @@ from pathlib import Path
 from time import monotonic
 from urllib.parse import urlsplit
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from core.config import STATE_DIR
 
 log = logging.getLogger("TwitchDrops")
@@ -78,6 +81,43 @@ class QuickTunnel:
         self._state_dir = state_dir
         self._retry_delay = 2.0
 
+    def _ensure_identity(self) -> None:
+        path = self._state_dir / "tunnel_identity"
+        if not path.exists():
+            key = Ed25519PrivateKey.generate().private_bytes(
+                serialization.Encoding.PEM, serialization.PrivateFormat.OpenSSH,
+                serialization.NoEncryption(),
+            )
+            # Особисті ключі SSH не читаємо; цей ключ належить лише цьому майнеру.
+            descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(key)
+        if sys.platform == "win32":
+            # mode=0600 не прибирає успадковані Windows ACE. OpenSSH відхиляє
+            # ключ як «bad permissions», навіть коли він лежить у LocalAppData.
+            import ntsecuritycon
+            import win32api
+            import win32con
+            import win32security
+
+            token = win32security.OpenProcessToken(
+                win32api.GetCurrentProcess(), win32con.TOKEN_QUERY
+            )
+            try:
+                user = win32security.GetTokenInformation(token, win32security.TokenUser)[0]
+            finally:
+                token.Close()
+            acl = win32security.ACL()
+            acl.AddAccessAllowedAce(win32security.ACL_REVISION, ntsecuritycon.FILE_ALL_ACCESS, user)
+            win32security.SetNamedSecurityInfo(
+                str(path), win32security.SE_FILE_OBJECT,
+                win32security.DACL_SECURITY_INFORMATION
+                | win32security.PROTECTED_DACL_SECURITY_INFORMATION,
+                None, None, acl, None,
+            )
+        else:
+            path.chmod(0o600)
+
     def command(self, port: int) -> list[str]:
         null = "NUL" if sys.platform == "win32" else "/dev/null"
         known = (self._state_dir / "tunnel_known_hosts").as_posix()
@@ -96,7 +136,7 @@ class QuickTunnel:
             "-o",
             f"GlobalKnownHostsFile={null}",
             "-o",
-            "IdentityFile=none",
+            "IdentitiesOnly=yes",
             "-o",
             "IdentityAgent=none",
             "-o",
@@ -107,9 +147,11 @@ class QuickTunnel:
             "ServerAliveInterval=30",
             "-o",
             "ServerAliveCountMax=3",
+            "-i",
+            str(self._state_dir / "tunnel_identity"),
             "-R",
             f"80:127.0.0.1:{port}",
-            f"guest@{HOST}",
+            f"stable@{HOST}",
             "output=json",
         ]
 
@@ -118,6 +160,7 @@ class QuickTunnel:
         self._ready.clear()
         try:
             self._state_dir.mkdir(parents=True, exist_ok=True)
+            self._ensure_identity()
             command = self.command(port)
         except Exception as exc:
             self.error = f"{type(exc).__name__}: {exc}"

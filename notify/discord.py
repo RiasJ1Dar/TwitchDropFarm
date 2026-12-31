@@ -22,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import html as html_module
 import logging
+import platform
 import re
 from typing import TYPE_CHECKING, Any
 
@@ -38,6 +39,8 @@ from core.events import (
     MinerStopped,
     ProgressStalled,
     Router,
+    TwinPaused,
+    TwinSuspected,
     UpdateAvailable,
     WatchUncounted,
 )
@@ -179,6 +182,15 @@ class DiscordHook:
     def _post_login(self, event: LoginRequired) -> str:
         return _to_markdown(t("tg_login", code=event.user_code,
                               uri=str(event.verification_uri)))
+
+    @POST.on(TwinPaused)
+    def _post_twin_paused(self, event: TwinPaused) -> str:
+        return t("twin_waiting" if event.main else "twin_paused",
+                 host=event.host, me=platform.node())
+
+    @POST.on(TwinSuspected)
+    def _post_twin_suspected(self, event: TwinSuspected) -> str:
+        return t("twin_suspected")
 
     @POST.on(UpdateAvailable)
     def _post_update(self, event: UpdateAvailable) -> str | None:

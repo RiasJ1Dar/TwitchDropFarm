@@ -192,7 +192,8 @@ if __name__ == "__main__":
         if settings.telegram["enabled"] and settings.telegram["bot_token"]:
             from notify.telegram import TelegramNotifier
             telegram = TelegramNotifier(
-                client, panel_link=panel.connection_info if panel else None)
+                client, panel_link=panel.connection_info if panel else None,
+                device_invite=panel.invite_device if panel else None)
             await telegram.start()
 
         # Другий канал сповіщень. Односторонній і без токена — потрібна лише

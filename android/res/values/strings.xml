@@ -1,17 +1,20 @@
 <resources>
     <string name="settings">Settings</string>
-    <string name="bot_token">Bot token</string>
-    <string name="chat_id">Private chat ID</string>
-    <string name="auto_connect">Find and connect</string>
     <string name="forget">Forget connection</string>
-    <string name="searching">Finding panel…</string>
-    <string name="storage_error">Secure storage unavailable. Enter your credentials again.</string>
-    <string name="discovery_error">Panel unavailable. Check token, chat ID, and HTTPS and Telegram control on PC. Retry in 45 seconds.</string>
-    <string name="hint">No Telegram app needed. Enter your own bot token and private chat ID once. The token grants bot access and is stored encrypted. For manual connection enter the address below.</string>
+    <string name="searching">Connecting to miner…</string>
+    <string name="storage_error">Secure storage unavailable. Pair the phone again.</string>
     <string name="app_name">Twitch Drop Farm Remote</string>
-    <string name="address">Remote control</string>
-    <string name="connect">Connect</string>
-    <string name="invalid_address">Check channels, schedule days and times</string>
-    <string name="connection_error">Connection to PC lost. Reconnecting…</string>
-    <string name="ssl_error">Connection to PC lost. Reconnecting…</string>
+    <string name="connection_error">PC unavailable. Check that the miner and HTTPS are enabled. Retrying in 45 seconds.</string>
+    <string name="ssl_error">HTTPS certificate validation failed. Connection cancelled.</string>
+    <string name="pair_hint">On PC: Settings → web panel → Pair phone → Create code. Paste the code below within 5 minutes. No Telegram needed.</string>
+    <string name="pair_code">One-time code from PC</string>
+    <string name="device_name">Phone name</string>
+    <string name="pair_connect">Pair and connect</string>
+    <string name="retry_connection">Retry connection</string>
+    <string name="forgotten">Local data removed. Revoke this phone on the PC.</string>
+    <string name="pair_required">Pair this phone using a new code from the PC first.</string>
+    <string name="invalid_pairing">Check the code and phone name.</string>
+    <string name="pairing">Pairing…</string>
+    <string name="pair_failed">Pairing could not be saved. Check the network, create a new code on PC and retry. If the device is already listed on PC, revoke it first.</string>
+    <string name="device_revoked">Access revoked on PC. A new pairing code is required.</string>
 </resources>

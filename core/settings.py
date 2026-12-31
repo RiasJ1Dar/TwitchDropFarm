@@ -81,6 +81,8 @@ class ConfigShape(TypedDict):
     telegram: TelegramConfig
     discord_webhook: str
     hint_links: bool
+    # Основний комп'ютер: поки він у мережі, друга копія програми чекає.
+    primary_pc: bool
     farm_schedule: ScheduleConfig
     idle_enabled: bool
     idle_channels: list[str]
@@ -152,6 +154,7 @@ DEFAULTS: ConfigShape = {
     # ігор зі списку пріоритету чи спостереження — і все одно вимикається,
     # бо комусь ці нагадування ні до чого.
     "hint_links": True,
+    "primary_pc": False,
     "farm_schedule": {"enabled": False, "days": list(range(7)),
                       "start": "08:00", "end": "23:00"},
     "idle_enabled": False,

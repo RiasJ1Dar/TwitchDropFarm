@@ -33,6 +33,7 @@ class SettingsTab:
     dark_var: tk.BooleanVar
     discord_entry: ctk.CTkEntry
     hints_var: tk.BooleanVar
+    primary_var: tk.BooleanVar
     hopeless_var: tk.BooleanVar
     images_var: tk.BooleanVar
     keeplog_var: tk.BooleanVar
@@ -223,6 +224,11 @@ class SettingsTab:
         gui._switch(
             misc, t("hint_links"), self.hints_var, gui._misc_changed
         ).pack(anchor="w", pady=3)
+        self.primary_var = tk.BooleanVar(value=settings.primary_pc)
+        gui._switch(
+            misc, t("primary_pc"), self.primary_var, gui._misc_changed
+        ).pack(anchor="w", pady=3)
+        gui._hint(misc, t("primary_pc_hint")).pack(anchor="w", fill="x", pady=(0, 3))
         self.updates_var = tk.BooleanVar(value=settings.check_updates)
         gui._switch(
             misc, t("check_updates"), self.updates_var, gui._misc_changed

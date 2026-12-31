@@ -7,6 +7,7 @@ import types
 from core.config import STALL_LIMIT
 from core.events import ProgressStalled, StatusChanged
 from core.miner import Miner
+from core.twin import ElsewhereWatch
 from gui.app import DARK, GUI
 from gui.icon import profile_photo_jpeg
 from gui.pulse import rainbow
@@ -369,7 +370,7 @@ def parallel_watch_checks() -> None:
             }}}}
 
         fake = miner_stub(graphql=graphql, _drops={"d1": drop},
-                                     _counted_elsewhere="")
+                          _counted_elsewhere="", elsewhere=ElsewhereWatch())
         spy, real = FakeLog(), miner_module.log
         miner_module.log = spy
         try:
@@ -403,7 +404,8 @@ def parallel_watch_checks() -> None:
         }}}}
 
     empty = miner_stub(graphql=no_drop, _drops={}, _counted_elsewhere="",
-                       verify_drops_enabled=False, _no_drop_told=set())
+                       verify_drops_enabled=False, _no_drop_told=set(),
+                       elsewhere=ElsewhereWatch())
     # Заглушка не успадковує методів, а перевіряємо ми саме зв'язку
     # «порожня сесія → попередження», тож підв'язуємо справжній.
     empty._warn_no_drop = lambda ch: Miner._warn_no_drop(empty, ch)

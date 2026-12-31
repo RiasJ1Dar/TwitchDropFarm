@@ -1,17 +1,20 @@
 <resources>
     <string name="settings">Налаштування</string>
-    <string name="bot_token">Токен бота</string>
-    <string name="chat_id">ID приватного чату</string>
-    <string name="auto_connect">Знайти та підключити</string>
     <string name="forget">Забути підключення</string>
-    <string name="searching">Шукаємо панель…</string>
-    <string name="storage_error">Не вдалося відкрити захищене сховище. Введіть дані знову.</string>
-    <string name="discovery_error">Панель недоступна. Перевірте токен, ID чату та HTTPS і Telegram-керування на ПК. Повтор за 45 секунд.</string>
-    <string name="hint">Telegram встановлювати не потрібно. Введіть токен свого бота та ID приватного чату один раз. Токен надає доступ до бота й зберігається зашифрованим. Для ручного підключення введіть адресу нижче.</string>
+    <string name="searching">Підключення до майнера…</string>
+    <string name="storage_error">Захищене сховище недоступне. Потрібне повторне прив’язування.</string>
     <string name="app_name">Twitch Drop Farm Remote</string>
-    <string name="address">Віддалене керування</string>
-    <string name="connect">Підключитися</string>
-    <string name="invalid_address">Перевірте канали, дні й час розкладу</string>
-    <string name="connection_error">Зв’язок із ПК втрачено. Повторне підключення…</string>
-    <string name="ssl_error">Зв’язок із ПК втрачено. Повторне підключення…</string>
+    <string name="connection_error">ПК недоступний. Перевірте, чи майнер і HTTPS увімкнені. Повтор через 45 секунд.</string>
+    <string name="ssl_error">Сертифікат HTTPS не пройшов перевірку. Підключення скасовано.</string>
+    <string name="pair_hint">На ПК: Налаштування → веб-панель → Прив’язати телефон → Створити код. Вставте код нижче протягом 5 хвилин. Telegram не потрібен.</string>
+    <string name="pair_code">Одноразовий код з ПК</string>
+    <string name="device_name">Назва телефона</string>
+    <string name="pair_connect">Прив’язати й підключити</string>
+    <string name="retry_connection">Повторити підключення</string>
+    <string name="forgotten">Дані на телефоні видалено. Відкличте доступ цього телефона на ПК.</string>
+    <string name="pair_required">Спочатку прив’яжіть телефон новим кодом з ПК.</string>
+    <string name="invalid_pairing">Перевірте код і назву телефона.</string>
+    <string name="pairing">Прив’язування…</string>
+    <string name="pair_failed">Не вдалося зберегти прив’язування. Перевірте мережу, створіть новий код на ПК та повторіть. Якщо пристрій уже з’явився у списку на ПК, відкличте його перед повтором.</string>
+    <string name="device_revoked">Доступ відкликано на ПК. Потрібен новий код прив’язування.</string>
 </resources>

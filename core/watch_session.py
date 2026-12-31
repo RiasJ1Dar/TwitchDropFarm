@@ -13,6 +13,7 @@ from core.toolbox import Slot, TaskKeeper, sleep_unless
 
 # Автовидача може випередити self/claim ID; не перепитуємо кожні 20 с.
 COMPLETED_DROP_REFRESH = 60.0
+ALLOWED_RECHECK = 30.0
 
 
 @dataclass(frozen=True)
@@ -98,7 +99,11 @@ class WatchSession:
             if channel is None:
                 continue
             if not self.hooks.allowed():
-                await self._changed.wait()
+                # Не лише подія, а й строк: дозвіл залежить від стадії ядра й
+                # розкладу, і якщо про його повернення забудуть сказати,
+                # чекання без строку означало б канал, який «дивляться»
+                # тільки у вікні.
+                await sleep_unless(self._changed, ALLOWED_RECHECK)
                 continue
             if not channel.live:
                 self.hooks.stop()

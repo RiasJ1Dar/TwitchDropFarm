@@ -73,6 +73,7 @@ class StallDetector:
     ) -> None:
         self.stall_since = stall_since
         self.stall_alerted = stall_alerted
+        self.last_mark: int | None = None
 
     def reset(self) -> None:
         self.stall_since = None
@@ -95,8 +96,12 @@ class StallDetector:
         if after is None:
             return False  # нема чого фармити — це не застій
         clock = monotonic() if now is None else now
+        # Хвилина могла прийти МІЖ двома перевірками: тоді `before` її вже
+        # містить, і самої пари before/after замало, щоб побачити рух.
+        moved = self.last_mark is not None and after != self.last_mark
+        self.last_mark = after
         # before is None — фарм щойно почався, порівнювати ще нема з чим
-        if before is None or after != before:
+        if before is None or after != before or moved:
             self.stall_since = clock
             self.stall_alerted = False
             return False

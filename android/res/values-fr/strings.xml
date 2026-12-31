@@ -1,17 +1,20 @@
 <resources>
     <string name="settings">Paramètres</string>
-    <string name="bot_token">Jeton du bot</string>
-    <string name="chat_id">ID du chat privé</string>
-    <string name="auto_connect">Rechercher et connecter</string>
     <string name="forget">Oublier la connexion</string>
-    <string name="searching">Recherche du panneau…</string>
-    <string name="storage_error">Stockage sécurisé indisponible. Saisissez à nouveau les identifiants.</string>
-    <string name="discovery_error">Panneau indisponible. Vérifiez jeton, ID, HTTPS et contrôle Telegram sur le PC. Nouvel essai dans 45 secondes.</string>
-    <string name="hint">Aucune application Telegram requise. Saisissez une fois le jeton de votre bot et l’ID privé. Le jeton donne accès au bot et est stocké chiffré. Adresse manuelle ci-dessous.</string>
+    <string name="searching">Connexion au mineur…</string>
+    <string name="storage_error">Stockage sécurisé indisponible. Associez à nouveau le téléphone.</string>
     <string name="app_name">Twitch Drop Farm Remote</string>
-    <string name="address">Contrôle à distance</string>
-    <string name="connect">Se connecter</string>
-    <string name="invalid_address">Vérifiez chaînes, jours et horaires</string>
-    <string name="connection_error">Connexion au PC perdue. Reconnexion…</string>
-    <string name="ssl_error">Connexion au PC perdue. Reconnexion…</string>
+    <string name="connection_error">PC indisponible. Vérifiez le mineur et HTTPS. Nouvel essai dans 45 secondes.</string>
+    <string name="ssl_error">Certificat HTTPS invalide. Connexion annulée.</string>
+    <string name="pair_hint">Sur PC : Paramètres → panneau web → Associer un téléphone → Créer un code. Collez le code sous 5 minutes. Aucun Telegram requis.</string>
+    <string name="pair_code">Code unique du PC</string>
+    <string name="device_name">Nom du téléphone</string>
+    <string name="pair_connect">Associer et connecter</string>
+    <string name="retry_connection">Réessayer</string>
+    <string name="forgotten">Données locales supprimées. Révoquez ce téléphone sur le PC.</string>
+    <string name="pair_required">Associez d’abord ce téléphone avec un nouveau code du PC.</string>
+    <string name="invalid_pairing">Vérifiez le code et le nom du téléphone.</string>
+    <string name="pairing">Association…</string>
+    <string name="pair_failed">Association non enregistrée. Vérifiez le réseau et créez un nouveau code sur PC. Si l’appareil figure déjà dans la liste, révoquez-le avant de réessayer.</string>
+    <string name="device_revoked">Accès révoqué sur PC. Nouveau code requis.</string>
 </resources>

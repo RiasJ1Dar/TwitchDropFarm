@@ -335,6 +335,31 @@ class LinkHint:
 
 
 @dataclass(frozen=True)
+class TwinPaused(Event):
+    """Програму запущено ще й на іншому комп'ютері; ця копія стала на паузу."""
+
+    host: str
+    # та копія — на комп'ютері, який людина позначила основним
+    main: bool = False
+
+
+@dataclass(frozen=True)
+class TwinResumed(Event):
+    """Інша копія закрилась або зникла — ця знову фармить."""
+
+    host: str
+
+
+@dataclass(frozen=True)
+class TwinSuspected(Event):
+    """Акаунтом користуються ще десь, а домовитись ні з ким.
+
+    Це або стара версія програми, або людина дивиться Twitch сама. Тому лише
+    кажемо: ставити паузу через те, що хтось відкрив стрім, було б гірше.
+    """
+
+
+@dataclass(frozen=True)
 class AccountLinkNeeded(Event):
     """Дропи, до яких бракує лише прив'язки ігрового акаунта.
 

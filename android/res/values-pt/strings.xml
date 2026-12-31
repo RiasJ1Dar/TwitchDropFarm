@@ -1,17 +1,20 @@
 <resources>
     <string name="settings">Configurações</string>
-    <string name="bot_token">Token do bot</string>
-    <string name="chat_id">ID do chat privado</string>
-    <string name="auto_connect">Buscar e conectar</string>
     <string name="forget">Esquecer conexão</string>
-    <string name="searching">Buscando painel…</string>
-    <string name="storage_error">Armazenamento seguro indisponível. Insira os dados novamente.</string>
-    <string name="discovery_error">Painel indisponível. Confira token, ID, HTTPS e controle Telegram no PC. Nova tentativa em 45 segundos.</string>
-    <string name="hint">Não precisa do Telegram. Insira uma vez o token do seu bot e o ID privado. O token dá acesso ao bot e é salvo criptografado. Para conexão manual use o endereço abaixo.</string>
+    <string name="searching">Conectando ao minerador…</string>
+    <string name="storage_error">Armazenamento seguro indisponível. Vincule o telefone novamente.</string>
     <string name="app_name">Twitch Drop Farm Remote</string>
-    <string name="address">Controle remoto</string>
-    <string name="connect">Conectar</string>
-    <string name="invalid_address">Verifique canais, dias e horários</string>
-    <string name="connection_error">Conexão com o PC perdida. Reconectando…</string>
-    <string name="ssl_error">Conexão com o PC perdida. Reconectando…</string>
+    <string name="connection_error">PC indisponível. Verifique o minerador e HTTPS. Nova tentativa em 45 segundos.</string>
+    <string name="ssl_error">Certificado HTTPS inválido. Conexão cancelada.</string>
+    <string name="pair_hint">No PC: Configurações → painel web → Vincular telefone → Criar código. Cole o código em até 5 minutos. Não precisa do Telegram.</string>
+    <string name="pair_code">Código único do PC</string>
+    <string name="device_name">Nome do telefone</string>
+    <string name="pair_connect">Vincular e conectar</string>
+    <string name="retry_connection">Tentar novamente</string>
+    <string name="forgotten">Dados locais removidos. Revogue este telefone no PC.</string>
+    <string name="pair_required">Primeiro vincule o telefone com um novo código do PC.</string>
+    <string name="invalid_pairing">Verifique o código e o nome do telefone.</string>
+    <string name="pairing">Vinculando…</string>
+    <string name="pair_failed">Não foi possível salvar o vínculo. Verifique a rede e crie outro código no PC. Se o dispositivo já estiver listado, revogue-o antes.</string>
+    <string name="device_revoked">Acesso revogado no PC. Novo código necessário.</string>
 </resources>

@@ -11,6 +11,7 @@ import customtkinter as ctk
 
 from core.i18n import t
 from core.web_panel import WebPanel
+from gui.device_pairing import DevicePairingDialog
 
 if TYPE_CHECKING:
     from gui.app import GUI
@@ -23,6 +24,7 @@ class WebPanelControls:
         self._error = ""
         self._task: asyncio.Task[None] | None = None
         self._after: str | None = None
+        self._devices: DevicePairingDialog | None = None
         config = gui._twitch.settings.web_panel
         self.box = gui._block(parent, t("panel_title"), top=12)
         self.enabled = tk.BooleanVar(value=config["enabled"])
@@ -53,6 +55,7 @@ class WebPanelControls:
         code_entry.pack(fill="x")
         gui._button(self.box, t("panel_copy_code"), self.copy_code).pack(anchor="w", pady=(6, 0))
         gui._button(self.box, t("panel_open"), self.open).pack(anchor="w", pady=(6, 0))
+        gui._button(self.box, t("device_title"), self.devices).pack(anchor="w", pady=(6, 0))
         self.status = gui._hint(self.box, "", wrap=270)
         self.status.pack(fill="x", pady=(6, 0))
         self.box.bind("<Destroy>", self._destroy, add=True)
@@ -109,6 +112,12 @@ class WebPanelControls:
             self.gui.root.clipboard_clear()
             self.gui.root.clipboard_append(self.panel.code)
 
+    def devices(self) -> None:
+        if self._devices is not None and self._devices.window.winfo_exists():
+            self._devices.window.lift()
+        else:
+            self._devices = DevicePairingDialog(self.gui, self.panel)
+
     def open(self) -> None:
         address = self.panel.public_url or (self.panel.urls[0] if self.panel.urls else "")
         if address:
@@ -118,6 +127,8 @@ class WebPanelControls:
         if event.widget is not self.box:
             return
         self._closed = True
+        if self._devices is not None and self._devices.window.winfo_exists():
+            self._devices.close()
         if self._after is not None:
             self.gui.root.after_cancel(self._after)
         if self._task is not None:

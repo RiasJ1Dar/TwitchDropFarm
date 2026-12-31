@@ -31,6 +31,9 @@ from core.events import (
     ProgressStalled,
     Router,
     StatusChanged,
+    TwinPaused,
+    TwinResumed,
+    TwinSuspected,
     UpdateAvailable,
     UpdateFailed,
     WatchingChanged,
@@ -125,6 +128,21 @@ def _log_link_hint(event: AccountLinkNeeded) -> None:
             f"Бракує прив'язки акаунта: «{item.name}» ({item.game}), "
             f"{item.drops} дропів. {item.url}".rstrip()
         )
+
+
+@TO_LOG.on(TwinPaused)
+def _log_twin_paused(event: TwinPaused) -> None:
+    logger.warning(f"Програма працює на {event.host} — ця копія на паузі")
+
+
+@TO_LOG.on(TwinResumed)
+def _log_twin_resumed(event: TwinResumed) -> None:
+    logger.warning(f"Копія на {event.host} більше не працює — фармимо знову тут")
+
+
+@TO_LOG.on(TwinSuspected)
+def _log_twin_suspected(event: TwinSuspected) -> None:
+    logger.warning("Цим акаунтом користуються ще десь: друга копія або ручний перегляд")
 
 
 @TO_LOG.on(UpdateFailed)

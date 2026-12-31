@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import platform
 import tkinter as tk
 import webbrowser
 from time import monotonic
@@ -55,6 +56,9 @@ from core.events import (
     ProtocolStale,
     Router,
     StatusChanged,
+    TwinPaused,
+    TwinResumed,
+    TwinSuspected,
     UpdateAvailable,
     UpdateFailed,
     WatchingChanged,
@@ -715,6 +719,7 @@ class GUI(
         settings.drop_images = tab.images_var.get()
         settings.check_updates = tab.updates_var.get()
         settings.hint_links = tab.hints_var.get()
+        settings.primary_pc = tab.primary_var.get()
         settings.progress_style = "rainbow" if tab.rainbow_var.get() else "state"
         settings.skip_hopeless = tab.hopeless_var.get()
         settings.keep_log = tab.keeplog_var.get()
@@ -948,6 +953,19 @@ class GUI(
         for item in event.campaigns[:5]:
             if item.url:
                 self._append_log(f"  {item.url}", "muted")
+
+    @SHOW.on(TwinPaused)
+    def _show_twin_paused(self, event: TwinPaused) -> None:
+        self._append_log(t("twin_waiting" if event.main else "twin_paused",
+                           host=event.host, me=platform.node()), "warn")
+
+    @SHOW.on(TwinResumed)
+    def _show_twin_resumed(self, event: TwinResumed) -> None:
+        self._append_log(t("twin_resumed", host=event.host, me=platform.node()), "ok")
+
+    @SHOW.on(TwinSuspected)
+    def _show_twin_suspected(self, event: TwinSuspected) -> None:
+        self._append_log(t("twin_suspected"), "warn")
 
     @SHOW.on(UpdateFailed)
     def _show_update_failed(self, event: UpdateFailed) -> None:

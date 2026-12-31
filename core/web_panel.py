@@ -18,7 +18,9 @@ from urllib.parse import urlsplit
 
 from aiohttp import web
 
-from core.config import APP_DIR, VERSION
+from core.config import APP_DIR, STATE_DIR, VERSION
+from core.device_pairing import DevicePairing
+from core.device_relay import DeviceRelay
 from core.events import Command, CommandType, DropClaimed, Event, StatusChanged
 from core.i18n import t
 from core.idle import normalize_channels
@@ -168,7 +170,7 @@ class PanelState:
 
 
 class WebPanel:
-    def __init__(self, client: MinerClient) -> None:
+    def __init__(self, client: MinerClient, *, state_dir: Path = STATE_DIR) -> None:
         self.client = client
         self.state = PanelState(client)
         self._unsubscribe = client.events.subscribe(self.state.on_event)
@@ -176,10 +178,14 @@ class WebPanel:
         self.port = 0
         self._error = ""
         self.urls: list[str] = []
-        self.tunnel = QuickTunnel()
+        self.tunnel = QuickTunnel(state_dir=state_dir)
+        self.devices = DevicePairing(state_dir / "remote-devices.json")
+        self.device_relay = DeviceRelay(self.devices, lambda: self.public_url)
+        self._relay_task: asyncio.Task[None] | None = None
         self._runner: web.AppRunner | None = None
         self._hosts: set[str] = set()
         self._sessions: dict[str, float] = {}
+        self._session_devices: dict[str, str] = {}
         self._attempts: dict[str, deque[float]] = {}
         self._lock = asyncio.Lock()
 
@@ -197,6 +203,18 @@ class WebPanel:
 
     def connection_info(self) -> tuple[str, str]:
         return (self.public_url, self.code) if self.running and self.public_url else ("", "")
+
+    def invite_device(self) -> str:
+        if not self.running or not self.public_url:
+            raise ValueError("Public HTTPS panel required")
+        return self.devices.invite(self.public_url)
+
+    def revoke_device(self, identity: str) -> None:
+        self.devices.revoke(identity)
+        for token, owner in list(self._session_devices.items()):
+            if owner == identity:
+                self._sessions.pop(token, None)
+                del self._session_devices[token]
 
     @staticmethod
     def validate_config(config: dict[str, Any]) -> None:
@@ -232,6 +250,8 @@ class WebPanel:
                     web.get("/download/android.apk", self._android_apk),
                     web.get("/api/meta", self._meta),
                     web.post("/api/pair", self._pair),
+                    web.post("/api/device/pair", self._device_pair),
+                    web.post("/api/device/session", self._device_session),
                     web.post("/api/logout", self._logout),
                     web.get("/api/state", self._state),
                     web.post("/api/command", self._command),
@@ -262,6 +282,7 @@ class WebPanel:
                     for host in sorted(hosts)
                     if host not in ("127.0.0.1", "localhost")
                 )
+                self._relay_task = asyncio.create_task(self.device_relay.run())
                 if config["internet"]:
                     try:
                         await self.tunnel.start(self.port)
@@ -278,7 +299,16 @@ class WebPanel:
             await self._stop()
 
     async def _stop(self) -> None:
+        relay_task, self._relay_task = self._relay_task, None
+        if relay_task is not None:
+            relay_task.cancel()
+            try:
+                await relay_task
+            except asyncio.CancelledError:
+                pass
         await self.tunnel.stop()
+        self.devices.cancel_invite()
+        self._session_devices.clear()
         if self._runner is not None:
             await self._runner.cleanup()
             self._runner = None
@@ -319,7 +349,9 @@ class WebPanel:
                 raise web.HTTPForbidden()
             if request.content_type != "application/json":
                 raise web.HTTPUnsupportedMediaType()
-        if request.path.startswith("/api/") and request.path not in ("/api/pair", "/api/meta"):
+        if request.path.startswith("/api/") and request.path not in (
+            "/api/pair", "/api/meta", "/api/device/pair", "/api/device/session",
+        ):
             token = request.cookies.get(COOKIE, "")
             if self._sessions.get(token, 0) <= monotonic():
                 self._sessions.pop(token, None)
@@ -365,7 +397,7 @@ class WebPanel:
     async def _meta(self, _request: web.Request) -> web.Response:
         return web.json_response({"labels": {key: t(key) for key in LABELS}, "version": VERSION})
 
-    async def _pair(self, request: web.Request) -> web.Response:
+    def _rate_limit(self, request: web.Request) -> None:
         clock = monotonic()
         self._attempts = {
             peer: times
@@ -378,6 +410,9 @@ class WebPanel:
         if len(attempts) == 8 and attempts[0] > clock - 60:
             raise web.HTTPTooManyRequests()
         attempts.append(clock)
+
+    async def _pair(self, request: web.Request) -> web.Response:
+        self._rate_limit(request)
         body = await request.json()
         if not isinstance(body, dict) or set(body) != {"code"}:
             raise web.HTTPBadRequest()
@@ -386,12 +421,54 @@ class WebPanel:
             raise web.HTTPBadRequest()
         if not secrets.compare_digest(code.strip().encode(), self.code.encode()):
             raise web.HTTPUnauthorized()
+        return self._session_response(request, {"ok": True})
+
+    async def _device_pair(self, request: web.Request) -> web.Response:
+        self._rate_limit(request)
+        if not self._public_request(request):
+            raise web.HTTPForbidden()
+        body = await request.json()
+        if (not isinstance(body, dict) or set(body) != {"code", "name"}
+                or any(not isinstance(value, str) for value in body.values())):
+            raise web.HTTPBadRequest()
+        try:
+            identity, token = self.devices.redeem(body["code"], body["name"], self.public_url)
+        except PermissionError:
+            raise web.HTTPUnauthorized() from None
+        except ValueError:
+            raise web.HTTPBadRequest() from None
+        return web.json_response({"id": identity, "token": token,
+                                  "relay_key": self.devices.relay_keys()[identity]})
+
+    async def _device_session(self, request: web.Request) -> web.Response:
+        self._rate_limit(request)
+        if not self._public_request(request):
+            raise web.HTTPForbidden()
+        authorization = request.headers.get("Authorization", "")
+        identity = self.devices.authenticate(authorization.removeprefix("Bearer "))
+        if not authorization.startswith("Bearer ") or not identity:
+            raise web.HTTPUnauthorized()
+        return self._session_response(request, {"ok": True}, identity)
+
+    def _session_response(
+        self, request: web.Request, payload: dict[str, Any], identity: str = ""
+    ) -> web.Response:
+        clock = monotonic()
         self._sessions = {key: expiry for key, expiry in self._sessions.items() if expiry > clock}
+        self._session_devices = {key: owner for key, owner in self._session_devices.items()
+                                 if key in self._sessions}
+        if identity:
+            for key, owner in list(self._session_devices.items()):
+                if owner == identity:
+                    self._sessions.pop(key, None)
+                    del self._session_devices[key]
         if len(self._sessions) >= 20:
             raise web.HTTPTooManyRequests()
         token = secrets.token_urlsafe(32)
         self._sessions[token] = clock + SESSION_SECONDS
-        response = web.json_response({"ok": True})
+        if identity:
+            self._session_devices[token] = identity
+        response = web.json_response(payload)
         response.set_cookie(
             COOKIE,
             token,
@@ -403,7 +480,9 @@ class WebPanel:
         return response
 
     async def _logout(self, request: web.Request) -> web.Response:
-        self._sessions.pop(request.cookies.get(COOKIE, ""), None)
+        token = request.cookies.get(COOKIE, "")
+        self._sessions.pop(token, None)
+        self._session_devices.pop(token, None)
         response = web.json_response({"ok": True})
         response.del_cookie(COOKIE)
         return response

@@ -12,9 +12,11 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable, Iterable, Sequence
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from core.config import RESCUE_SLACK
@@ -175,6 +177,9 @@ def check_links(
     told: set[str],
 ) -> None:
     """Шукає кампанії, де прогрес є, а прив'язки вже немає."""
+    # Повторне попередження потрібне лише після підтвердженого відновлення.
+    # Відсутність кампанії в одному неповному інвентарі не означає відновлення.
+    told.difference_update(c.id for c in campaigns if c.linked or c.over)
     lost = [
         c for c in campaigns
         if not c.linked and not c.over and not getattr(c, "only_cosmetics", False)
@@ -298,11 +303,51 @@ def weekly_report(
 class CampaignTracker:
     """Відстеження стану, дедлайнів, зв'язків та втрат кампаній."""
 
-    def __init__(self, risk_reported: set[str] | None = None) -> None:
+    def __init__(self, risk_reported: set[str] | None = None, *,
+                 link_state_dir: Path | None = None,
+                 account_id: Callable[[], int] = lambda: 0) -> None:
         self.risk_reported: set[str] = risk_reported if risk_reported is not None else set()
         self.link_told: set[str] = set()
         self.loss_told: set[str] = set()
         self.hint_told: set[str] = set()
+        self._link_state_dir = link_state_dir
+        self._account_id = account_id
+        self._link_account = 0
+        self._link_dirty = False
+
+    def _load_link_marks(self) -> Path | None:
+        account = self._account_id()
+        if self._link_state_dir is None or account <= 0:
+            return None
+        path = self._link_state_dir / f"link-alerts-{account}.json"
+        if account == self._link_account:
+            return path
+        try:
+            body = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(body, list) or any(not isinstance(item, str) for item in body):
+                raise ValueError("Expected campaign IDs")
+        except FileNotFoundError:
+            body = []
+        except (OSError, ValueError, UnicodeError) as exc:
+            log.warning("Позначки попереджень про прив’язку не прочитано: %s", exc)
+            body = []
+        self.link_told.clear()
+        self.link_told.update(body)
+        self._link_account = account
+        self._link_dirty = False
+        return path
+
+    def _save_link_marks(self, path: Path) -> bool:
+        temporary = path.with_suffix(".tmp")
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary.write_text(json.dumps(sorted(self.link_told)), encoding="utf-8")
+            temporary.replace(path)
+            return True
+        except OSError as exc:
+            # Фарм триває, але причина можливого дубля після restart видима.
+            log.warning("Позначки попереджень про прив’язку не збережено: %s", exc)
+            return False
 
     def check_deadlines(
         self,
@@ -324,7 +369,11 @@ class CampaignTracker:
         return check_watchlist(campaigns, watch_games, seen, events, snapshot_builder)
 
     def check_links(self, campaigns: Sequence[Any], events: EventBus | Any) -> None:
+        path = self._load_link_marks()
+        before = set(self.link_told)
         check_links(campaigns, events, self.link_told)
+        if path is not None and (self.link_told != before or self._link_dirty):
+            self._link_dirty = not self._save_link_marks(path)
 
     def check_losses(self, campaigns: Sequence[Any], history: History | Any) -> None:
         check_losses(campaigns, history, self.loss_told)

@@ -31,11 +31,10 @@ final class SecureStore {
         }
         return (SecretKey)store.getKey(ALIAS, null);
     }
-    void save(String token, String chat) throws Exception {
+    void save(JSONObject connection) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, key());
-        byte[] data = cipher.doFinal(new JSONObject().put("token", token).put("chat", chat)
-                .toString().getBytes(StandardCharsets.UTF_8));
+        byte[] data = cipher.doFinal(connection.toString().getBytes(StandardCharsets.UTF_8));
         if (!prefs.edit().putString("iv", Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
                 .putString("data", Base64.encodeToString(data, Base64.NO_WRAP)).commit())
             throw new java.io.IOException("Credential storage failed");

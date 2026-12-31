@@ -94,8 +94,14 @@ def tunnel_checks() -> None:
                 command = tunnel.command(8765)
                 check(
                     "SSH не використовує ключі чи агент користувача",
-                    "IdentityFile=none" in command and "IdentityAgent=none" in command,
+                    "IdentitiesOnly=yes" in command and "IdentityAgent=none" in command
+                    and str(state_dir / "tunnel_identity") in command,
                 )
+                check("SSH використовує сталу адресу", "stable@proxy.tunnl.gg" in command)
+                identity = (state_dir / "tunnel_identity").read_bytes()
+                tunnel._ensure_identity()
+                check("SSH зберігає той самий ключ", identity
+                      == (state_dir / "tunnel_identity").read_bytes())
                 check("SSH відхиляє зміну host key", "StrictHostKeyChecking=accept-new" in command)
                 tunnel._retry_delay = 0.001
                 processes[0].terminate()

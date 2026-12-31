@@ -41,6 +41,9 @@ from core.events import (
     Router,
     StatusChanged,
     StreamOffline,
+    TwinPaused,
+    TwinResumed,
+    TwinSuspected,
     UpdateAvailable,
     UpdateFailed,
     WatchingChanged,
@@ -48,6 +51,7 @@ from core.events import (
 )
 from core.i18n import t
 from core.protocol import TELEGRAM_ENDPOINT as TELEGRAM_API
+from core.twin import TwinGuard
 from notify.remote_discovery import RemoteDiscovery
 from notify.telegram_client import TelegramClient
 from notify.telegram_commands import parse_command
@@ -88,6 +92,11 @@ __all__ = [
 
 if TYPE_CHECKING:
     from core.client import MinerClient as Twitch
+
+# Мова опису бота, під якою копії програми лишають одна одній записку.
+# Інтерлінгва: інтерфейсу Telegram нею немає, тож у профілі бота цього
+# тексту не побачить ніхто. Див. `core/twin.py`.
+TWIN_SLOT = "ia"
 
 logger = logging.getLogger("TwitchDrops")
 
@@ -200,9 +209,11 @@ BIO = Router()
 
 class TelegramNotifier:
     def __init__(self, twitch: Twitch, *,
-                 panel_link: Callable[[], tuple[str, str]] | None = None):
+                 panel_link: Callable[[], tuple[str, str]] | None = None,
+                 device_invite: Callable[[], str] | None = None):
         self._twitch = twitch
         self._panel_link = panel_link
+        self._device_invite = device_invite
         self._settings = twitch.settings
         self._client = TelegramClient(
             token=self._config.get("bot_token", ""),
@@ -210,7 +221,13 @@ class TelegramNotifier:
             on_command=self._handle_command,
             default_keyboard=control_keyboard,
             commands_provider=command_catalog,
+            on_conflict=lambda: self._twin.conflict(),
         )
+        self._twin = TwinGuard(
+            twitch, read=self._read_twin, write=self._write_twin,
+            on_role=self._twin_role,
+        )
+        self._twin_task: asyncio.Task[None] | None = None
         self._report_task: asyncio.Task[None] | None = None
         self._discovery_task: asyncio.Task[None] | None = None
         self._discovery = (
@@ -277,6 +294,7 @@ class TelegramNotifier:
         if self._discovery is not None:
             self._discovery_task = asyncio.create_task(self._discovery_loop())
         self._unsubscribe = self._twitch.events.subscribe(self._on_event)
+        self._twin_task = asyncio.create_task(self._twin.run())
         if self._config["allow_control"]:
             await self.register_commands()
             if self._chat_ids:
@@ -296,6 +314,14 @@ class TelegramNotifier:
         await self._set_bio(t("farm_idle"))
 
     async def stop(self) -> None:
+        if self._twin_task is not None:
+            self._twin_task.cancel()
+            await asyncio.gather(self._twin_task, return_exceptions=True)
+            self._twin_task = None
+            try:
+                await asyncio.wait_for(self._twin.release(), timeout=10)
+            except TimeoutError:
+                logger.warning("Позначку активної копії не знято; вона спливе сама")
         if self._discovery_task is not None:
             self._discovery_task.cancel()
             try:
@@ -322,11 +348,35 @@ class TelegramNotifier:
 
     # ------------------------------------------------------------ транспорт
 
+    # ------------------------------------------------------------ друга копія
+
+    async def _read_twin(self) -> str | None:
+        answer = await self._api("getMyDescription", language_code=TWIN_SLOT)
+        return str(answer.get("description") or "") if isinstance(answer, dict) else None
+
+    async def _write_twin(self, text: str) -> bool:
+        return bool(await self._api(
+            "setMyDescription", description=text, language_code=TWIN_SLOT))
+
+    def _twin_role(self, active: bool) -> None:
+        """Команди бота слухає лише активна копія.
+
+        Дві копії, що слухають разом, розбирають повідомлення навперебій:
+        «Пауза» могла б дійти саме до тієї, яка й так стоїть.
+        """
+        if not active:
+            self._client.stop_polling()
+        elif self._config["allow_control"] and self._chat_ids:
+            self._start_poll_task()
+
     async def _discovery_loop(self) -> None:
         assert self._discovery is not None
         while True:
             try:
-                await self._discovery.publish(self._chat_ids, enabled=self._config["allow_control"])
+                # Запис у чаті один на всіх: копія на паузі затирала б адресу активної.
+                if not self._twitch.yielded_to:
+                    await self._discovery.publish(
+                        self._chat_ids, enabled=self._config["allow_control"])
             except Exception as exc:
                 # Не друкувати URL Bot API: він містить token.
                 logger.warning("APK: помилка оновлення службового запису (%s)", type(exc).__name__)
@@ -358,6 +408,10 @@ class TelegramNotifier:
     # ------------------------------------------------------------ події → повідомлення
 
     def _on_event(self, event: Event) -> Any:
+        # Копія на паузі мовчить: бот у них спільний, і її «призупинено» чи
+        # звіт читались би як новини від тієї, що фармить.
+        if self._twitch.yielded_to and not isinstance(event, TwinPaused):
+            return None
         bio = self._bio_text(event)
         text = self._format(event)
         if bio is None and text is None:
@@ -498,6 +552,19 @@ class TelegramNotifier:
     def _say_link_hint(self, event: AccountLinkNeeded) -> str:
         return format_link_hint(event.campaigns)
 
+    @SAY.on(TwinPaused, group="critical")
+    def _say_twin_paused(self, event: TwinPaused) -> str:
+        key = "twin_waiting" if event.main else "twin_paused"
+        return "⏸ " + html.escape(t(key, host=event.host, me=self._twin.host))
+
+    @SAY.on(TwinResumed, group="critical")
+    def _say_twin_resumed(self, event: TwinResumed) -> str:
+        return "▶️ " + html.escape(t("twin_resumed", host=event.host, me=self._twin.host))
+
+    @SAY.on(TwinSuspected, group="critical")
+    def _say_twin_suspected(self, event: TwinSuspected) -> str:
+        return "⚠️ " + html.escape(t("twin_suspected"))
+
     @SAY.on(UpdateFailed, group="critical")
     def _say_update_fail(self, event: UpdateFailed) -> str:
         return t("tg_update_fail", reason=html.escape(event.reason))
@@ -567,6 +634,8 @@ class TelegramNotifier:
         interval = max(1, int(self._config["report_every_hours"])) * 3600
         while True:
             await asyncio.sleep(interval)
+            if self._twitch.yielded_to:
+                continue
             try:
                 await self.send(self._status_text())
             except Exception:
@@ -627,6 +696,19 @@ class TelegramNotifier:
             await self.send(self._inventory_text(), chat_id=chat_id, keyboard=True)
         elif command == "campaigns":
             await self.send(self._campaigns_text(), chat_id=chat_id, keyboard=True)
+        elif command == "pair":
+            if (chat_id <= 0 or chat_id not in self._chat_ids
+                    or not self._config["allow_control"]):
+                return
+            try:
+                if self._device_invite is None:
+                    raise ValueError("Panel unavailable")
+                code = self._device_invite()
+                body = t("tg_pair_code", code=html.escape(code))
+            except Exception as exc:
+                logger.warning("Telegram /pair: %s", type(exc).__name__)
+                body = t("tg_pair_unavailable")
+            await self.send(body, chat_id=chat_id, keyboard=True)
         elif command in ("tunnel", "panel"):
             # Код керування — тільки власникам із чинного білого списку.
             if chat_id not in self._chat_ids or not self._config["allow_control"]:

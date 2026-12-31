@@ -54,6 +54,7 @@ class TelegramClient:
         commands_provider: Callable[[], Sequence[tuple[str, str, str]]] | None = None,
         session: aiohttp.ClientSession | None = None,
         timeout: float = 70.0,
+        on_conflict: Callable[[], None] | None = None,
     ) -> None:
         self._token = token.strip()
         self._allowed_chat_ids = allowed_chat_ids
@@ -62,6 +63,7 @@ class TelegramClient:
         self._commands_provider = commands_provider
         self._session = session
         self._timeout = timeout
+        self._on_conflict = on_conflict
         self._poll_task: asyncio.Task[None] | None = None
         self._offset: int = 0
         self._bio = ""
@@ -153,6 +155,9 @@ class TelegramClient:
             return None
         if not data.get("ok"):
             logger.warning(f"Telegram {method}: {data.get('description')}")
+            # 409: ті самі команди забирає ще хтось — отже, є друга копія.
+            if data.get("error_code") == 409 and self._on_conflict is not None:
+                self._on_conflict()
             return None
         return data.get("result")
 

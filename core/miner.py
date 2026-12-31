@@ -39,6 +39,7 @@ from core.config import (
     PROTOCOL_PROBE_PAUSE,
     RESTART_PAUSE,
     SEEN_CAMPAIGNS_FILE,
+    STATE_DIR,
     TRACE,
     FarmMode,
     Stage,
@@ -62,6 +63,9 @@ from core.events import (
     MinerStopped,
     ProtocolStale,
     StreamOffline,
+    TwinPaused,
+    TwinResumed,
+    TwinSuspected,
     WatchingChanged,
     WindowVisibility,
 )
@@ -91,6 +95,7 @@ from core.toolbox import (
     race,
     sleep_unless,
 )
+from core.twin import ElsewhereWatch
 from core.update_manager import UpdateCoordinator
 from core.watch_session import WatchHooks, WatchSession
 from core.watchdog import (
@@ -104,6 +109,10 @@ from core.watchdog import (
 )
 
 log = logging.getLogger("TwitchDrops")
+
+# Як часто звіряти хвилини з інвентарем, коли Twitch звітує чужий дроп.
+COUNTED_SYNC_EVERY = 120.0
+
 
 class Restart(Exception):
     """Прохання підняти ядро наново, не закриваючи вікно."""
@@ -143,9 +152,14 @@ class Miner:
 
         # стан
         self._stage = Stage.IDLE
+        # інвентар замовлено, але ще не перечитано — див. `go`
+        self._reload_due = False
         self._stage_changed = asyncio.Event()
         self._quitting = asyncio.Event()
         self._paused = False
+        # ім'я комп'ютера, копії на якому ми поступились фармом
+        self.yielded_to = ""
+        self.elsewhere = ElsewhereWatch()
         self._schedule_blocked = False
         self._schedule_error = ""
         self.reboot_requested = False
@@ -184,6 +198,7 @@ class Miner:
         # назва кампанії, якій Twitch зараховує наш перегляд замість нашої
         self._counted_elsewhere = ""
         self._delivery_failures = 0
+        self._counted_synced = -COUNTED_SYNC_EVERY
         self._shown_progress: dict[str, tuple[int, int]] = {}
         # людина натиснула «Відкласти» — до наступного запуску не нагадуємо
         self.update_postponed = False
@@ -207,7 +222,10 @@ class Miner:
         # запуск не сипав повідомленнями про все, що існувало й до нас.
         self.seen = SeenCampaigns(SEEN_CAMPAIGNS_FILE)
         # Відстеження стану кампаній, дедлайнів, зв'язків та втрат
-        self.tracker = CampaignTracker(risk_reported=self.history.campaigns_warned())
+        self.tracker = CampaignTracker(
+            risk_reported=self.history.campaigns_warned(), link_state_dir=STATE_DIR,
+            account_id=lambda: self.identity.user_id,
+        )
         self._risk_reported: set[str] = self.tracker.risk_reported
         self._link_told: set[str] = self.tracker.link_told
         self._loss_told: set[str] = self.tracker.loss_told
@@ -222,6 +240,11 @@ class Miner:
     @property
     def paused(self) -> bool:
         return self._paused or self._schedule_blocked
+
+    @property
+    def user_paused(self) -> bool:
+        """Пауза кнопкою чи через другу копію — але не за розкладом."""
+        return self._paused
 
     @property
     def offline(self) -> bool:
@@ -344,6 +367,17 @@ class Miner:
         self.go(Stage.QUIT)
 
     def go(self, stage: Stage) -> None:
+        # ⚠️ Замовлене перечитування інвентаря не можна затерти наступним
+        # кроком. Пошук каналів триває секунди, і якщо годинний таймер чи
+        # відновлена мережа просили інвентар саме тоді, `go(PICK_CHANNEL)`
+        # наприкінці пошуку скасовував прохання. Таймер на той час уже
+        # відпрацював, перегляд лишався перерваним — і програма стояла:
+        # 22–28.12 так минуло 147 годин, при живому вікні й боті.
+        if stage is Stage.LOAD_INVENTORY:
+            self._reload_due = True
+        elif (self._reload_due and not self.paused
+              and stage not in (Stage.QUIT, Stage.RESTART)):
+            stage = Stage.LOAD_INVENTORY
         if self._stage is not Stage.QUIT:
             self._stage = stage
         if stage in (Stage.LOAD_INVENTORY, Stage.QUIT, Stage.RESTART):
@@ -489,8 +523,10 @@ class Miner:
 
     def _check_links(self) -> None:
         tracker = getattr(self, "tracker", None)
-        told = tracker.link_told if tracker is not None else getattr(self, "_link_told", set())
-        check_links(self.campaigns, self.events, told)
+        if tracker is not None:
+            tracker.check_links(self.campaigns, self.events)
+        else:
+            check_links(self.campaigns, self.events, getattr(self, "_link_told", set()))
 
     def _publish_inventory(self) -> None:
         self.events.emit(InventoryUpdated(campaigns=tuple(
@@ -925,6 +961,8 @@ class Miner:
         if session is None:
             log.log(TRACE, "Twitch не віддав поточну сесію дропа")
             return False
+        if self.elsewhere.note(session, channel.id):
+            self.events.emit(TwinSuspected())
         if not session["dropID"]:
             # ⚠️ Сесія є, дропа в ній немає — Twitch зарахував хвилину, але
             # ЖОДНОМУ дропу. Майже завжди це канал без увімкнених дропів:
@@ -942,6 +980,7 @@ class Miner:
         drop = self._drops.get(session["dropID"])
         if drop is None:
             log.log(TRACE, f"Twitch звітує невідомий нам дроп {session['dropID']}")
+            await self._sync_counted(channel)
             return False
         if drop.taken:
             # Кілька секунд після клейму Twitch віддає щойно забраний дроп як
@@ -977,6 +1016,37 @@ class Miner:
         self._counted_elsewhere = ""
         drop.set_counted(session["currentMinutesWatched"])
         return True
+
+    async def _sync_counted(self, channel: Channel) -> None:
+        """Дізнатись свої хвилини з інвентаря, коли сесія каже про чужий дроп.
+
+        Є дроп, який Twitch рахує на каналах усіх ігор і не показує у списку
+        кампаній (у грудні — 7409 хвилин із 20). Поки він у сесії, про свій
+        прогрес ми дізнаємось лише з PubSub, а той приходить ривками, часом
+        раз на шість хвилин. Детектор бачив тишу й бив тривогу: 31.12 —
+        сімнадцять разів за ніч, коли фарм ішов хвилина в хвилину.
+        """
+        now = monotonic()
+        if now - self._counted_synced < COUNTED_SYNC_EVERY:
+            return
+        self._counted_synced = now
+        try:
+            answer = await self.graphql(protocol.INVENTORY())
+            started = answer["data"]["currentUser"]["inventory"]["dropCampaignsInProgress"]
+        except (ApiError, Aborted) as error:
+            log.log(TRACE, f"Хвилини з інвентаря не прочитано: {type(error).__name__}")
+            return
+        for body in started or []:
+            campaign = self._by_id.get(body["id"])
+            # Лише найближчий дроп: `set_counted` зсуває всю кампанію, і
+            # різні значення сусідів зсували б її туди-сюди.
+            drop = campaign.next_drop if campaign is not None else None
+            if campaign is None or drop is None or not self._counts_here(campaign, channel):
+                continue
+            for item in body.get("timeBasedDrops") or []:
+                minutes = (item.get("self") or {}).get("currentMinutesWatched") or 0
+                if item["id"] == drop.id and minutes > drop.counted_minutes:
+                    drop.set_counted(minutes)
 
     def _warn_no_drop(self, channel: Channel) -> None:
         """Twitch рахує перегляд, але не нараховує його жодному дропу.
@@ -1100,21 +1170,31 @@ class Miner:
 
     @guard_task(vital=True)
     async def _upkeep(self) -> None:
-        """Прокидається на межі активності кампаній і раз на годину."""
+        """Прокидається на межі активності кампаній і раз на годину.
+
+        Прочитаний інвентар запускає цю таску наново (`_rebuild`). Якщо ж його
+        чомусь так і не прочитали, вона нагадає ще раз за годину: разовий
+        таймер, прохання якого загубилось, означав програму, яка вже ніколи
+        сама не прокинеться.
+        """
+        while True:
+            await self._until_reload_time()
+            self.go(Stage.LOAD_INVENTORY)
+
+    async def _until_reload_time(self) -> None:
         horizon = datetime.now(timezone.utc) + timedelta(hours=1)
         while True:
             now = datetime.now(timezone.utc)
             if now >= horizon:
-                break
+                return
             target = horizon
             while self._upcoming and self._upcoming[0] <= target:
                 target = self._upcoming.popleft()
             await asyncio.sleep(max(0.0, (target - now).total_seconds()))
             if datetime.now(timezone.utc) >= horizon:
-                break
+                return
             if target != horizon:
                 self.go(Stage.DROP_CHANNELS)
-        self.go(Stage.LOAD_INVENTORY)
 
     # ================================================================ вхід
 
@@ -1156,6 +1236,7 @@ class Miner:
             self.go(Stage.IDLE)
         elif kind is CommandType.RESUME:
             self._paused = False
+            self.yielded_to = ""
             self._sync_schedule()
             if self._schedule_blocked:
                 self.events.status(t("schedule_invalid") if self._schedule_error
@@ -1192,6 +1273,20 @@ class Miner:
             self._edit_list("priority", command)
         elif kind in (CommandType.EXCLUDE_ADD, CommandType.EXCLUDE_REMOVE):
             self._edit_list("exclude", command)
+
+    # ---- друга копія програми
+
+    def stand_down(self, host: str, *, main: bool = False) -> None:
+        """Поступитись фармом копії на іншому комп'ютері."""
+        self._apply(Command(CommandType.PAUSE))
+        self.yielded_to = host
+        self.events.emit(TwinPaused(host=host, main=main))
+
+    def stand_up(self) -> None:
+        """Та копія закрилась — фармимо знову тут."""
+        host = self.yielded_to
+        self._apply(Command(CommandType.RESUME))
+        self.events.emit(TwinResumed(host=host))
 
     def _switch_by_name(self, wanted: str) -> None:
         target = wanted.strip().lower()
@@ -1296,6 +1391,7 @@ class Miner:
                 self.stop_watching()
                 self._stage_changed.clear()
             elif self._stage is Stage.LOAD_INVENTORY:
+                self._reload_due = False
                 await self.topics.start()
                 await self.load_inventory()
                 self.settings.save()

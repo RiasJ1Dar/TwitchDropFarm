@@ -11,6 +11,7 @@ import asyncio
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, cast
 from unittest.mock import patch
 
@@ -39,6 +40,9 @@ from core.events import (
     ProgressStalled,
     ProtocolStale,
     StatusChanged,
+    TwinPaused,
+    TwinResumed,
+    TwinSuspected,
     UpdateAvailable,
     UpdateFailed,
     WatchingChanged,
@@ -117,11 +121,12 @@ def run_smoke_tests() -> int:
 
     fake = FakeMiner()
     gui = None
+    temporary = TemporaryDirectory(prefix="tdf-gui-")
 
     try:
         print("\n[2] Побудова повного GUI")
         from core.web_panel import WebPanel
-        panel = WebPanel(cast(Miner, fake))
+        panel = WebPanel(cast(Miner, fake), state_dir=Path(temporary.name))
         gui = GUI(cast(Miner, fake), web_panel=panel)
         gui.root.withdraw()
         gui.root.update()
@@ -150,6 +155,29 @@ def run_smoke_tests() -> int:
                     )
                     check("GUI зберігає локальну адресу після збою HTTPS",
                           controls.url.get() == panel.urls[0])
+                    panel.tunnel.url = "https://gui-smoke.tunnl.gg"
+                    controls.devices()
+                    dialog = controls._devices
+                    check("GUI: вікно довірених пристроїв створено", dialog is not None)
+                    if dialog is not None:
+                        dialog.window.withdraw()
+                        dialog.new_invite()
+                        dialog._tick()
+                        check("GUI: одноразовий код можна скопіювати",
+                              dialog.code.get().startswith("TDF1|")
+                              and dialog.copy_button.cget("state") == "normal")
+                        identity, _ = panel.devices.redeem(
+                            dialog.code.get().split("|")[-1], "Smoke phone", panel.public_url)
+                        dialog._tick()
+                        check("GUI: використаний код прибрано", not dialog.code.get())
+                        check("GUI: довірений телефон з’явився у списку",
+                              dialog._rows == (identity,))
+                        dialog.revoke(identity)
+                        dialog._tick()
+                        check("GUI: доступ телефона відкликається", dialog._rows == ())
+                        dialog.close()
+                        check("GUI: закриття скасовує запрошення й таймер",
+                              dialog._after is None and not panel.devices.invite_seconds_left)
             finally:
                 await panel.stop()
                 fake.settings.web_panel = previous
@@ -322,6 +350,9 @@ def run_smoke_tests() -> int:
                     ),
                 )
             ),
+            TwinPaused: TwinPaused(host="PC-B"),
+            TwinResumed: TwinResumed(host="PC-B"),
+            TwinSuspected: TwinSuspected(),
             UpdateFailed: UpdateFailed(reason="Тестова помилка оновлення"),
             ProgressStalled: ProgressStalled(
                 minutes_without_progress=5,
@@ -362,6 +393,7 @@ def run_smoke_tests() -> int:
             except Exception:
                 pass
 
+        temporary.cleanup()
     print(f"\n{'='*50}\nПройдено: {ok}   Провалено: {fail}")
     return 1 if fail else 0
 

@@ -24,6 +24,7 @@ def command_catalog() -> tuple[tuple[str, str, str], ...]:
     return (
         ("status", t("tg_cmd_status"), ""),
         ("tunnel", t("tg_cmd_tunnel"), ""),
+        ("pair", t("tg_cmd_pair"), ""),
         ("inventory", t("tg_cmd_inventory"), ""),
         ("campaigns", t("tg_cmd_campaigns"), ""),
         ("pause", t("tg_cmd_pause"), ""),
@@ -57,7 +58,7 @@ def control_buttons() -> tuple[tuple[tuple[str, str], ...], ...]:
         ((t("tg_btn_status"), "status"), (t("tg_btn_inventory"), "inventory")),
         ((t("tg_btn_campaigns"), "campaigns"), (t("tg_btn_report"), "report")),
         ((t("tg_btn_pause"), "pause"), (t("tg_btn_resume"), "resume")),
-        ((t("tg_btn_tunnel"), "tunnel"),),
+        ((t("tg_btn_tunnel"), "tunnel"), (t("tg_btn_pair"), "pair")),
         ((t("tg_btn_hide"), "hide"), (t("tg_btn_show"), "show")),
         ((t("tg_btn_reload"), "reload"), (t("tg_btn_reboot"), "reboot")),
         ((t("tg_btn_export"), "export"), (t("tg_btn_help"), "help")),
