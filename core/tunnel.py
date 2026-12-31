@@ -22,6 +22,8 @@ from core.config import STATE_DIR
 
 log = logging.getLogger("TwitchDrops")
 HOST = "proxy.tunnl.gg"
+# Так сервіс відмовляє ключу, не зареєстрованому в акаунті tunnl.gg (з 01.12.2026).
+REFUSED = "remote port forwarding failed"
 
 
 def public_tunnel_url(value: object) -> str:
@@ -118,9 +120,12 @@ class QuickTunnel:
         else:
             path.chmod(0o600)
 
-    def command(self, port: int) -> list[str]:
+    def command(self, port: int, *, stable: bool = True) -> list[str]:
+        """`stable=False` — випадкова адреса без ключа й акаунта; ім'я користувача ПК не йде."""
         null = "NUL" if sys.platform == "win32" else "/dev/null"
         known = (self._state_dir / "tunnel_known_hosts").as_posix()
+        login = ["-i", str(self._state_dir / "tunnel_identity")] if stable else [
+            "-o", "PubkeyAuthentication=no"]
         return [
             ssh_path(),
             "-n",
@@ -147,11 +152,10 @@ class QuickTunnel:
             "ServerAliveInterval=30",
             "-o",
             "ServerAliveCountMax=3",
-            "-i",
-            str(self._state_dir / "tunnel_identity"),
+            *login,
             "-R",
             f"80:127.0.0.1:{port}",
-            f"stable@{HOST}",
+            f"{'stable' if stable else 'free'}@{HOST}",
             "output=json",
         ]
 
@@ -161,12 +165,12 @@ class QuickTunnel:
         try:
             self._state_dir.mkdir(parents=True, exist_ok=True)
             self._ensure_identity()
-            command = self.command(port)
+            stable, plain = self.command(port), self.command(port, stable=False)
         except Exception as exc:
             self.error = f"{type(exc).__name__}: {exc}"
             raise
         self._retry_delay = 2.0
-        self._worker = asyncio.create_task(self._supervise(command))
+        self._worker = asyncio.create_task(self._supervise(stable, plain))
         try:
             await asyncio.wait_for(self._ready.wait(), timeout=30)
         except asyncio.CancelledError:
@@ -180,13 +184,20 @@ class QuickTunnel:
             raise RuntimeError(self.error)
         return self.url
 
-    async def _supervise(self, command: list[str]) -> None:
+    async def _supervise(self, stable: list[str], plain: list[str]) -> None:
+        command = stable
         while True:
             try:
                 await self._session(command)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
+                if command is stable and REFUSED in str(exc):
+                    # Зміну адреси APK дізнається сам: її передає зашифрований DeviceRelay.
+                    # До сталої повертаємось після перезапуску панелі, а не щопівхвилини.
+                    log.info("HTTPS-тунель: сталу адресу не видано, беремо звичайну")
+                    command = plain
+                    continue
                 self.url = ""
                 self.error = f"{type(exc).__name__}: {exc}"
                 self._changed()

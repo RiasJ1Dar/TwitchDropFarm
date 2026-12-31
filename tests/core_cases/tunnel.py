@@ -120,5 +120,67 @@ def tunnel_checks() -> None:
             await asyncio.sleep(0.01)
             check("SSH після stop не підключається знову", len(processes) == count)
 
-    with tempfile.TemporaryDirectory(prefix="tdf tunnel ") as folder:
-        asyncio.run(scenario(Path(folder)))
+    async def refused(state_dir):
+        """Сервіс не дає сталої адреси незареєстрованому ключу — тунель усе одно є."""
+        commands = []
+
+        class Process:
+            pid = 1
+
+            def __init__(self, line, code):
+                self.stdout = asyncio.StreamReader()
+                self.stdout.feed_data(line.encode() + b"\n")
+                self.returncode, self.done = code, asyncio.Event()
+                if code is not None:
+                    self.stdout.feed_eof()
+                    self.done.set()
+
+            def terminate(self):
+                self.returncode = 0
+                self.stdout.feed_eof()
+                self.done.set()
+
+            async def wait(self):
+                await self.done.wait()
+                return self.returncode
+
+        alive = []
+
+        async def spawn(*command, **_kwargs):
+            commands.append(command)
+            if "stable@proxy.tunnl.gg" in command:
+                return Process("Error: remote port forwarding failed for listen port 80", 255)
+            alive.append(Process(json.dumps(
+                {"event": "tunnel", "url": f"https://plain-{len(alive) + 1}.tunnl.gg"}), None))
+            return alive[-1]
+
+        again = asyncio.Event()
+        tunnel = QuickTunnel(
+            lambda: again.set() if tunnel.url == "https://plain-2.tunnl.gg" else None,
+            state_dir=state_dir)
+        with (
+            patch("core.tunnel.ssh_path", return_value="ssh"),
+            patch.object(tunnel, "_attach_job"),
+            patch("core.tunnel.asyncio.create_subprocess_exec", spawn),
+        ):
+            try:
+                url = await tunnel.start(8765)
+                check("Без сталої адреси тунель бере звичайну",
+                      url == "https://plain-1.tunnl.gg" and tunnel.error == "")
+                plain = commands[-1]
+                check("Звичайна адреса — без жодного ключа",
+                      "-i" not in plain and "PubkeyAuthentication=no" in plain
+                      and "IdentityAgent=none" in plain)
+                check("Ім'я користувача ПК сервісу не передається",
+                      "free@proxy.tunnl.gg" in plain)
+                tunnel._retry_delay = 0.001
+                alive[0].terminate()
+                await asyncio.wait_for(again.wait(), 1)
+                check("Після розриву сталу адресу не випрошуємо знову",
+                      sum("stable@proxy.tunnl.gg" in command for command in commands) == 1)
+            finally:
+                await tunnel.stop()
+
+    for case in (scenario, refused):
+        with tempfile.TemporaryDirectory(prefix="tdf tunnel ") as folder:
+            asyncio.run(case(Path(folder)))

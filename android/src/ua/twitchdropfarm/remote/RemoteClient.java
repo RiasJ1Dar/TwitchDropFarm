@@ -122,17 +122,19 @@ final class RemoteClient {
     }
     static JSONObject connect(JSONObject saved, String cookie) throws Exception {
         String url = saved.getString("url");
-        try {
-            return sessionAt(saved, url, cookie);
-        } catch (Exception previous) {
-            String updated;
-            try { updated = resolve(saved); }
-            catch (Exception discoveryFailure) {
-                // Без автентичного нового запису не передаємо ключ іншому хосту.
-                throw previous;
+        if (cookie != null) {
+            try {
+                request(url + "/api/state", null, cookie, null);
+                return new JSONObject().put("url", url);
+            } catch (Exception stale) {
+                // Адреса змінилась або сесія закінчилась — нижче з'ясовуємо, що саме.
             }
-            if (updated.equals(url)) throw previous;
-            return sessionAt(saved, updated, null);
         }
+        // Адреса тунелю тимчасова. Постійний ключ телефона йде лише туди, де майнер
+        // зараз: спершу питаємо автентичний запис, збережена адреса — коли його нема.
+        String current = url;
+        try { current = resolve(saved); }
+        catch (Exception discoveryFailure) { /* relay недоступний: лишається збережена адреса */ }
+        return sessionAt(saved, current, null);
     }
 }
