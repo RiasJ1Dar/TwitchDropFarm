@@ -40,6 +40,10 @@ def stall_checks() -> None:
     fired, alerted = run(frozen)
     check("застій ловиться", fired == 1 and alerted, f"тривог={fired}")
 
+    # 31.12: 20:24 — 55 хв, 20:34 — 65 хв. Звіт спізнився, фарм ішов.
+    fired, _ = run([55] * 10 + [65])
+    check("звіт Twitch, що спізнився на 10 хв, — не застій", fired == 0, f"тривог={fired}")
+
     growing = [40 + n for n in range(STALL_LIMIT + 3)]
     fired, _ = run(growing)
     check("здоровий фарм не тривожить", fired == 0, f"тривог={fired}")
@@ -58,11 +62,11 @@ def stall_checks() -> None:
     channel = types.SimpleNamespace(name="канал")
     fake._progress_mark = lambda: 40
     Miner._check_stall(fake, None, channel, now=0.0)
-    Miner._check_stall(fake, 40, channel, now=4 * 60)
-    Miner._check_stall(fake, 40, channel, now=8 * 60)
+    Miner._check_stall(fake, 40, channel, now=(STALL_LIMIT - 1) * 60)
+    Miner._check_stall(fake, 40, channel, now=(STALL_LIMIT + 3) * 60)
     fired = [e for e in fake.events.sent if isinstance(e, ProgressStalled)]
     check("дві довгі ітерації ловлять застій",
-          len(fired) == 1 and fired[0].minutes_without_progress == 8,
+          len(fired) == 1 and fired[0].minutes_without_progress == STALL_LIMIT + 3,
           f"події={fired}")
     statuses = [e.text for e in fake.events.sent if isinstance(e, StatusChanged)]
     check("застій видно в рядку статусу",
