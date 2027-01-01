@@ -104,6 +104,8 @@ yapıldıktan sonra belirteç saklanır ve bir daha sorulmaz.
 | `--auth-only` | yalnızca kimlik doğrula ve çık |
 | `--dump-inventory` | tüm kampanyaları ve dropları yaz, sonra çık |
 | `--test-telegram` | deneme iletisi gönder ve çık |
+| `--export` | geçmişi ve envanteri CSV ve HTML olarak durum klasörüne kaydet, sonra çık |
+| `--probe-protocol` | Twitch'in programın sorgularını hâlâ kabul edip etmediğini denetle, sonra çık |
 | `--version` | sürüm |
 
 ## Ayarlar
@@ -130,6 +132,14 @@ oluşur. Örnek: [`settings.example.json`](settings.example.json).
 | `drop_images` | ödül görsellerini indir ve listede göster (~6 MB önbellek) |
 | `image_size` | listedeki görsel boyutu, 16–96 |
 | `inventory_view` | `list` — yoğun liste, `tiles` — her kampanya için ödülleriyle bir kart |
+| `watch_games` | izlenen oyunlar: yeni kampanya çıktığında bildirim |
+| `autostart` | Windows ile başlat (kayıt defterinden silinirse kayıt geri eklenir) |
+| `check_updates` | GitHub'da daha yeni sürüm olup olmadığını denetle: açılışta ve ardından günde iki kez |
+| `skip_hopeless` | bitişe kadar hiçbir dropun yetişmeyeceği kampanyaları atla |
+| `keep_log` | günlük tut (varsayılan olarak açık) |
+| `log_dir` | günlük klasörü; boş — `Belgeler\TwitchDropFarm` |
+| `hint_links` | hesap bağlantısı gereken kampanyalar için ipucu ver (`priority` ve `watch_games` oyunları için) |
+| `discord_webhook` | önemli olaylar (ödüller, takılma, kopan bağlantı, hatalar) için Discord webhook adresi; boş — kapalı |
 | `browser_path` | otomatik bulma başarısız olursa tarayıcı yolu |
 | `proxy` | istekler için vekil sunucu |
 
@@ -164,7 +174,9 @@ yabancı miner'ı yönetemez.
 
 Komutlar: `/status`, `/inventory`, `/campaigns`, `/pause`, `/resume`,
 `/switch <kanal>`, `/priority add|remove <oyun>`, `/reload`, `/hide`, `/show`, `/reboot`,
-`/menu`, `/help`. Argüman alan ikisi dışında hepsi düğme olarak da vardır.
+`/watch add|remove <oyun>`, `/report [gün]`, `/export`, `/update`, `/menu`, `/help`.
+`/report` son 90 günü özetler (1–365 arası), `/update` bulunan güncellemeyi kurar.
+Komutların çoğu `/menu` içinde düğme olarak da vardır.
 
 ## Durum nerede tutulur
 
@@ -175,9 +187,17 @@ auth.json        Twitch belirteci
 cookies.jar      çerezler
 settings.json    ayarlar
 log.txt          günlük: burada değil, Belgeler/TwitchDropFarm içinde
+history.jsonl    drop geçmişi (/report ve dışa aktarma için)
+seen-campaigns.json  daha önce görülen kampanyalar (watch_games için)
+theme.json       pencereden kaydedilen tema
+images           ödül resimleri önbelleği
 lock.file        aynı bilgisayarda iki kopyaya karşı koruma
 browser_profile  giriş için kullanılan tarayıcı profili
 ```
+
+Günlük `Belgeler\TwitchDropFarm\log.txt` dosyasına (ya da `log_dir` klasörüne) yazılır; Belgeler
+klasörü yoksa durum klasörüne. Dışa aktarma (`--export`, `/export`) durum klasörüne `history.csv`,
+`history.html`, `inventory.csv` ve `inventory.html` yazar.
 
 Durum dizini programın yanında değil, kullanıcı başına birdir — aksi hâlde her
 yeni kopya yeniden giriş isterdi. Tersini istiyorsanız (USB bellek, başkasının

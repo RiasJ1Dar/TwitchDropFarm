@@ -105,6 +105,8 @@ da Twitch. Entre como de costume e a janela se fecha sozinha. Após o login, o t
 | `--auth-only` | autenticar e sair |
 | `--dump-inventory` | mostrar todas as campanhas e drops, e sair |
 | `--test-telegram` | enviar mensagem de teste e sair |
+| `--export` | salvar o histórico e o inventário em CSV e HTML na pasta de estado, e sair |
+| `--probe-protocol` | verificar se a Twitch ainda aceita as consultas do programa, e sair |
 | `--version` | versão |
 
 ## Configuração
@@ -132,6 +134,14 @@ primeira execução. Modelo:
 | `drop_images` | baixar as imagens das recompensas e mostrá-las na lista (cache ~6 MB) |
 | `image_size` | tamanho da imagem na lista, 16–96 |
 | `inventory_view` | `list` — lista densa, `tiles` — um cartão por campanha com as suas recompensas |
+| `watch_games` | jogos observados: aviso quando surge uma campanha nova |
+| `autostart` | iniciar com o Windows (a entrada é restaurada se sumir do registro) |
+| `check_updates` | perguntar ao GitHub se há uma versão nova: ao iniciar e depois duas vezes por dia |
+| `skip_hopeless` | pular campanhas em que não dá mais tempo de concluir nenhum drop |
+| `keep_log` | manter registro (ligado por padrão) |
+| `log_dir` | pasta do registro; vazio — `Documentos\TwitchDropFarm` |
+| `hint_links` | avisar sobre campanhas que exigem vincular a conta (para jogos de `priority` e `watch_games`) |
+| `discord_webhook` | URL do webhook do Discord para eventos importantes (recompensas, travamento, vínculo perdido, erros); vazio — desligado |
 | `browser_path` | caminho do navegador se a detecção automática falhar |
 | `proxy` | proxy para as requisições |
 
@@ -165,8 +175,9 @@ um estranho que encontre o bot não conseguirá controlar o miner.
 
 Comandos: `/status`, `/inventory`, `/campaigns`, `/pause`, `/resume`,
 `/switch <canal>`, `/priority add|remove <jogo>`, `/reload`, `/hide`, `/show`, `/reboot`,
-`/menu`, `/help`. Tudo, exceto os dois que levam argumentos, está disponível como
-botão.
+`/watch add|remove <jogo>`, `/report [dias]`, `/export`, `/update`, `/menu`, `/help`.
+`/report` resume os últimos 90 dias (de 1 a 365), `/update` instala uma atualização encontrada.
+A maioria dos comandos também está disponível como botões em `/menu`.
 
 ## Onde fica o estado
 
@@ -177,9 +188,17 @@ auth.json        token da Twitch
 cookies.jar      cookies
 settings.json    configuração
 log.txt          registro: em Documentos/TwitchDropFarm, não aqui
+history.jsonl    histórico de drops (para /report e a exportação)
+seen-campaigns.json  campanhas já vistas (para watch_games)
+theme.json       tema salvo a partir da janela
+images           cache das imagens de recompensas
 lock.file        proteção contra duas cópias no mesmo computador
 browser_profile  perfil do navegador usado no login
 ```
+
+O registro vai para `Documentos\TwitchDropFarm\log.txt` (ou para `log_dir`); sem pasta de
+Documentos, para a pasta de estado. A exportação (`--export`, `/export`) grava `history.csv`,
+`history.html`, `inventory.csv` e `inventory.html` na pasta de estado.
 
 O diretório de estado é um por usuário, e não ao lado do programa — caso
 contrário, cada cópia nova pediria login de novo. Para o oposto (pendrive,
