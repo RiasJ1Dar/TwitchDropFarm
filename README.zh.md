@@ -49,17 +49,17 @@
 - Python 3.10+ —— 从源码运行或构建二进制
 - Edge、Chrome 或 Chromium —— 仅用于首次登录
 
-## 下载（v1.5.1）
+## 下载（v1.5.2）
 
-发布页：[v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1)。
+发布页：[v1.5.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.2)。
 
 | 平台 | 文件 |
 |---|---|
-| Windows — 安装程序 | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe)（自动更新） |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
+| Windows — 安装程序 | [TwitchDropFarm-Setup-1.5.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-Setup-1.5.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm.exe)（自动更新） |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.2.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-Remote-1.5.2.apk) |
 
 `manifest.json` 仅用于 Windows 自动更新。Linux/macOS 无自动更新。手动开机启动见 [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)。
 

@@ -62,17 +62,17 @@ Windows `.exe` only.
 - Python 3.10+ — to run from source or build a binary
 - Edge, Chrome, or Chromium — only for the first sign-in
 
-## Download (v1.5.1)
+## Download (v1.5.2)
 
-Release: [v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1).
+Release: [v1.5.2](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.2).
 
 | Platform | File |
 |---|---|
-| Windows — installer | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe) (auto-update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
-| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
+| Windows — installer | [TwitchDropFarm-Setup-1.5.2.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-Setup-1.5.2.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm.exe) (auto-update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
+| Android | [TwitchDropFarm-Remote-1.5.2.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.2/TwitchDropFarm-Remote-1.5.2.apk) |
 
 `manifest.json` in the release is for Windows auto-update only — do not download it
 by hand. Linux/macOS have no auto-update. On macOS, open an unsigned binary via
@@ -271,7 +271,7 @@ their own, and the project's requirement is one self-contained binary per platfo
 
 ## Limitations
 
-- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.5.1
+- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.5.2
   binary; manual autostart — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   no auto-update.
 - Snap Chromium on Linux often fails with our `--user-data-dir`. Prefer Google

@@ -24,7 +24,7 @@ No router setup and no tunnl.gg account are needed.
 
 1. On the phone, open the
    [latest release](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/latest) and
-   download **`TwitchDropFarm-Remote-1.5.1.apk`**.
+   download **`TwitchDropFarm-Remote-1.5.2.apk`**.
 2. Open the file. Android asks for permission to install apps from this source;
    allow it for the browser you used.
 3. Play Protect may warn that the app is unknown: it is not on Google Play. Take the
