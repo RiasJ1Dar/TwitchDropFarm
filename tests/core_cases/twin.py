@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from core.config import Stage
+from core.config import STALL_LIMIT, Stage
 from core.events import Command, CommandType, TwinPaused, TwinResumed, TwinSuspected
 from core.toolbox import Game, sleep_unless
 from core.twin import (
@@ -103,7 +103,7 @@ def reload_checks() -> None:
     for minute in range(20):
         detector.check(minute, minute, "канал", bus, now=minute * 60.0)
     check("рух між перевірками — не застій", bus.sent == [], str(bus.sent))
-    for minute in range(20, 30):
+    for minute in range(20, 20 + STALL_LIMIT + 3):
         detector.check(19, 19, "канал", bus, now=minute * 60.0)
     check("справжній застій ловиться й далі", len(bus.sent) == 2, str(bus.sent))
 
