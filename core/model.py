@@ -244,6 +244,16 @@ class Drop:
 
     # ------------------------------------------------------------ зміни стану
 
+    @property
+    def needs_link(self) -> bool:
+        """Предмет, який Twitch не передасть, доки акаунт гри не прив'язано.
+
+        Значки й емоції самого Twitch приходять і без прив'язки.
+        """
+        return not self.campaign.linked and any(
+            not reward.kind.cosmetic for reward in self.rewards
+        )
+
     def note_claim_id(self, claim_id: str) -> None:
         self.claim_id = claim_id
 

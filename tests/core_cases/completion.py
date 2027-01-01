@@ -300,6 +300,22 @@ def claim_told_once_checks() -> None:
         check("інший акаунт дізнається про свою нагороду",
               reload(launch(2)) and told("drop") == 2 and told("campaign") == 2)
 
+        # 31.12, Marvel Rivals без прив'язки: Twitch відповідає «видано», але
+        # предмета не передає, доки людина не прив'яже акаунт гри.
+        path.unlink()
+        body["self"]["isAccountConnected"] = False
+        unlinked = launch(1)
+        check("без прив'язки про «отримано» мовчимо",
+              reload(unlinked) and told("drop") == 0 and told("campaign") == 0)
+        check("і підтвердженим такий дроп не вважаємо", not unlinked._confirmed_drops())
+        body["self"]["isAccountConnected"] = True
+        check("прив'язали — кажемо", reload(unlinked) and told("drop") == 1)
+        path.unlink()
+        body["self"]["isAccountConnected"] = False
+        benefit = body["timeBasedDrops"][0]["benefitEdges"][0]["benefit"]
+        benefit["distributionType"] = "BADGE"
+        check("значок Twitch прив'язки не потребує", reload(launch(1)) and told("drop") == 1)
+
         # Записи старих версій не мають id — вони не мають нічого заглушити.
         path.write_text(json.dumps({"at": "2026-12-31T14:11:07+00:00", "kind": "drop",
                                     "game": "Game", "drop": "Stuck drop"}) + "\n",
