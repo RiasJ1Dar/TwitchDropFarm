@@ -122,7 +122,9 @@ class Tray:
         elif isinstance(event, ConnectionLost):
             self.set_state("error")
         elif isinstance(event, ConnectionRestored):
-            self.set_state("active")
+            # Мережа повернулась — ще не означає, що фармимо: на паузі чи без
+            # кампаній зелений значок казав би неправду.
+            self.set_state("idle" if self._twitch.current_channel is None else "active")
         elif isinstance(event, MinerStarted):
             # при старті одразу в трей вікна не видно, і без цього незрозуміло,
             # чи програма взагалі піднялась
@@ -186,20 +188,21 @@ class Tray:
         self._state = state
         try:
             self._icon.icon = _make_icon(state)
-        except Exception:
-            pass
+        except Exception as error:
+            logger.warning("Значок у треї не оновлено: %s", error)
 
     def notify(self, message: str, title: str = "Twitch Drop Farm") -> None:
         if self._icon is not None and self._twitch.settings.tray_notifications:
             try:
                 self._icon.notify(message, title)
-            except Exception:
-                pass  # не всі середовища підтримують сповіщення
+            except Exception as error:
+                # не всі середовища підтримують сповіщення
+                logger.info("Сповіщення з трею не показано: %s", error)
 
     def stop(self) -> None:
         if self._icon is not None:
             try:
                 self._icon.stop()
-            except Exception:
-                pass
+            except Exception as error:
+                logger.info("Значок у треї не прибрано: %s", error)
             self._icon = None

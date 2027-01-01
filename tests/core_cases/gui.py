@@ -211,9 +211,10 @@ def tray_checks() -> None:
                 return
             object.__setattr__(self, name, value)
 
-    def build(notifications=True):
+    def build(notifications=True, current=None):
         twitch = types.SimpleNamespace(
-            settings=types.SimpleNamespace(tray_notifications=notifications)
+            settings=types.SimpleNamespace(tray_notifications=notifications),
+            current_channel=current,
         )
         tray = Tray(twitch, gui=None)
         tray._icon = FakeIcon()
@@ -236,7 +237,7 @@ def tray_checks() -> None:
         MinerStopped(reason="користувач"),
     ]
 
-    tray = build()
+    tray = build(current=channel)
     states = []
     for event in sequence:
         tray._on_event(event)
@@ -252,6 +253,14 @@ def tray_checks() -> None:
           str(len(tray._icon.notices)))
     check("рутина мовчить",
           all("рутина" not in m for _t, m in tray._icon.notices))
+
+    check("мережа повернулась під час перегляду — знову зелений",
+          states[9] == "active", str(states))
+    resting = build()
+    resting._on_event(ConnectionLost(reason="таймаут", attempt=1))
+    resting._on_event(ConnectionRestored(downtime_seconds=1.0, attempts=1))
+    check("мережа повернулась, а дивитись нічого — не зелений",
+          resting._state == "idle", resting._state)
 
     quiet = build(notifications=False)
     for event in sequence:
