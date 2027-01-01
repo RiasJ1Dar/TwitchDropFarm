@@ -59,17 +59,17 @@ Otomatik güncelleme yalnızca Windows `.exe` için.
 - Python 3.10+ — kaynak veya ikili derleme
 - Edge, Chrome veya Chromium — yalnızca ilk giriş için
 
-## İndirme (v1.5)
+## İndirme (v1.5.1)
 
-Sürüm: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
+Sürüm: [v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1).
 
 | Platform | Dosya |
 |---|---|
-| Windows — yükleyici | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (otomatik güncelleme) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
+| Windows — yükleyici | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe) (otomatik güncelleme) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
 
 `manifest.json` yalnızca Windows otomatik güncellemesi içindir. Linux/macOS’ta otomatik güncelleme yok. Elle otomatik başlatma: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -89,7 +89,8 @@ Derlenmiş `.exe`:
 dist\TwitchDropFarm.exe
 ```
 
-İlk açılışta program, doğrulama kodunu içeren bir Twitch sayfası açar. Giriş
+İlk açılışta program, Twitch giriş sayfasını bir tarayıcı penceresinde açar. Orada
+her zamanki gibi giriş yap, pencere kendiliğinden kapanır. Giriş
 yapıldıktan sonra belirteç saklanır ve bir daha sorulmaz.
 
 ### Argümanlar
@@ -219,7 +220,7 @@ core/model      kampanyalar ve droplar
 core/channels   kanallar ve izlenme iletimi
 core/pubsub     abonelikler
 core/miner      yalnızca karar mantığı
-auth/           giriş: device flow ve CDP üzerinden tarayıcı denetimi
+auth/           tarayıcı penceresinde Twitch girişi
 gui/            pencere ve tepsi
 notify/         Telegram
 ```

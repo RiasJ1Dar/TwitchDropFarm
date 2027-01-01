@@ -131,7 +131,7 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(PAGE);
         WebSettings settings = web.getSettings();
-        settings.setUserAgentString("TwitchDropFarmRemote/1.5");
+        settings.setUserAgentString("TwitchDropFarmRemote/1.5.1");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);

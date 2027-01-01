@@ -61,17 +61,17 @@ Chromium. Atualização automática só no `.exe` Windows.
 - Python 3.10+ — código-fonte ou construir o binário
 - Edge, Chrome ou Chromium — apenas para o primeiro login
 
-## Download (v1.5)
+## Download (v1.5.1)
 
-Release: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
+Release: [v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1).
 
 | Plataforma | Arquivo |
 |---|---|
-| Windows — instalador | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (atualização automática) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
+| Windows — instalador | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe) (atualização automática) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
 
 `manifest.json` só para atualização automática no Windows. Linux/macOS sem atualização automática. Inicialização automática manual: [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md).
 
@@ -91,8 +91,8 @@ O `.exe` compilado:
 dist\TwitchDropFarm.exe
 ```
 
-Na primeira execução o programa abre uma página da Twitch com um código de
-confirmação. Após o login, o token é salvo e nunca mais é pedido.
+Na primeira execução o programa abre uma janela do navegador com a página de login
+da Twitch. Entre como de costume e a janela se fecha sozinha. Após o login, o token é salvo e nunca mais é pedido.
 
 ### Argumentos
 
@@ -222,7 +222,7 @@ core/model      campanhas e drops
 core/channels   canais e entrega do tempo assistido
 core/pubsub     assinaturas
 core/miner      apenas lógica de decisão
-auth/           login: device flow e controle do navegador via CDP
+auth/           login na Twitch em uma janela do navegador
 gui/            janela e bandeja
 notify/         Telegram
 ```

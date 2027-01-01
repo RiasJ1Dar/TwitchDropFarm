@@ -62,17 +62,17 @@ Windows `.exe` only.
 - Python 3.10+ — to run from source or build a binary
 - Edge, Chrome, or Chromium — only for the first sign-in
 
-## Download (v1.5)
+## Download (v1.5.1)
 
-Release: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
+Release: [v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1).
 
 | Platform | File |
 |---|---|
-| Windows — installer | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (auto-update) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
-| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
+| Windows — installer | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe) (auto-update) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) (CI arch, currently Apple Silicon) |
+| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
 
 `manifest.json` in the release is for Windows auto-update only — do not download it
 by hand. Linux/macOS have no auto-update. On macOS, open an unsigned binary via
@@ -99,8 +99,8 @@ chmod +x TwitchDropFarm-linux-x86_64 && ./TwitchDropFarm-linux-x86_64
 chmod +x TwitchDropFarm-macos && ./TwitchDropFarm-macos
 ```
 
-On first launch the program opens a Twitch page with a confirmation code. After
-sign-in the token is stored and never asked for again.
+On first launch the program opens a browser window with the Twitch login page. Log
+in there as usual and the window closes by itself. After sign-in the token is stored and never asked for again.
 
 ### Arguments
 
@@ -236,7 +236,7 @@ core/model      campaigns and drops
 core/channels   channels and watch delivery
 core/pubsub     subscriptions
 core/miner      decision logic only
-auth/           sign-in: device flow and browser control over CDP
+auth/           Twitch sign-in in a browser window
 gui/            window and tray
 notify/         Telegram
 ```
@@ -252,7 +252,7 @@ their own, and the project's requirement is one self-contained binary per platfo
 
 ## Limitations
 
-- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.5
+- Autostart from the GUI is Windows-only. Linux/macOS: GUI+tray via the v1.5.1
   binary; manual autostart — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   no auto-update.
 - Snap Chromium on Linux often fails with our `--user-data-dir`. Prefer Google

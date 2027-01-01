@@ -49,17 +49,17 @@
 - Python 3.10+ —— 从源码运行或构建二进制
 - Edge、Chrome 或 Chromium —— 仅用于首次登录
 
-## 下载（v1.5）
+## 下载（v1.5.1）
 
-发布页：[v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5)。
+发布页：[v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1)。
 
 | 平台 | 文件 |
 |---|---|
-| Windows — 安装程序 | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe)（自动更新） |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) |
-| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
+| Windows — 安装程序 | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe)（自动更新） |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) |
+| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
 
 `manifest.json` 仅用于 Windows 自动更新。Linux/macOS 无自动更新。手动开机启动见 [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md)。
 
@@ -79,7 +79,7 @@ env\Scripts\python main.py
 dist\TwitchDropFarm.exe
 ```
 
-首次启动时，程序会打开一个带确认码的 Twitch 页面。登录之后令牌会被保存，不再询问。
+首次启动时，程序会打开一个显示 Twitch 登录页面的浏览器窗口。像平常一样登录，窗口会自动关闭。登录之后令牌会被保存，不再询问。
 
 ### 命令行参数
 
@@ -204,7 +204,7 @@ core/model      活动与掉落
 core/channels   频道与观看时长的投递
 core/pubsub     订阅
 core/miner      只有决策逻辑
-auth/           登录：device flow 与通过 CDP 控制浏览器
+auth/           通过浏览器窗口登录 Twitch
 gui/            窗口与托盘
 notify/         Telegram
 ```

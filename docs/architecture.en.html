@@ -5691,7 +5691,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Access and resilience</h3>
         </div>
         <ul>
-          <li>Authorization uses the OAuth device flow for the Android client, not stolen cookies</li>
+          <li>Sign-in happens on the Twitch page in a browser window (OAuth, Android client), not with stolen cookies</li>
           <li>Token and cookies sit in the state directory next to the config</li>
           <li>Twitch caps topics per connection, so the pool opens and collapses connections itself</li>
           <li>GraphQL requests are throttled to 5 per second</li>

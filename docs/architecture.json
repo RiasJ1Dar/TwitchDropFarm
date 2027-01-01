@@ -79,7 +79,7 @@
       "id": "twitch", "type": "cloud", "label": "Twitch", "sublabel": "drops, inventory",
       "row": 1, "col": 3,
       "sources": [
-        { "path": "auth/device.py", "line": 1, "end_line": 3, "label": "device flow" },
+        { "path": "auth/flow.py", "line": 1, "end_line": 12, "label": "вхід через браузер" },
         { "path": "core/api.py", "line": 106, "label": "обмеження частоти" }
       ]
     },
@@ -132,7 +132,7 @@
       "dot": "rose",
       "title": "Доступ і живучість",
       "items": [
-        "Авторизація через OAuth device flow під Android-клієнт, не крадіжкою cookie",
+        "Вхід на сторінці Twitch у вікні браузера (OAuth, Android-клієнт), не крадіжкою cookie",
         "Токен і cookies лежать у теці стану поруч із конфігом",
         "Twitch обмежує топіки на з'єднання, тому пул сам відкриває й згортає з'єднання",
         "Запити до GraphQL дроселюються: 5 на секунду"

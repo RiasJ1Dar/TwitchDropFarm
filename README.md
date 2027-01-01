@@ -61,17 +61,17 @@ Chromium). Автооновлення — лише для Windows `.exe`.
 - Python 3.10+ — щоб запускати з вихідників або збирати бінарник
 - Edge, Chrome або Chromium — лише для першого входу
 
-## Завантаження (v1.5)
+## Завантаження (v1.5.1)
 
-Реліз: [v1.5](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5).
+Реліз: [v1.5.1](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/tag/v1.5.1).
 
 | Платформа | Файл |
 |---|---|
-| Windows — установник | [TwitchDropFarm-Setup-1.5.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Setup-1.5.exe) |
-| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm.exe) (автооновлення) |
-| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-linux-x86_64) |
-| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-macos) (архітектура CI, зараз Apple Silicon) |
-| Android | [TwitchDropFarm-Remote-1.5.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5/TwitchDropFarm-Remote-1.5.apk) |
+| Windows — установник | [TwitchDropFarm-Setup-1.5.1.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Setup-1.5.1.exe) |
+| Windows | [TwitchDropFarm.exe](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm.exe) (автооновлення) |
+| Linux x86_64 | [TwitchDropFarm-linux-x86_64](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-linux-x86_64) |
+| macOS | [TwitchDropFarm-macos](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-macos) (архітектура CI, зараз Apple Silicon) |
+| Android | [TwitchDropFarm-Remote-1.5.1.apk](https://github.com/RiasJ1Dar/TwitchDropFarm/releases/download/v1.5.1/TwitchDropFarm-Remote-1.5.1.apk) |
 
 `manifest.json` у релізі — лише для автооновлення Windows; його не треба качати вручну.
 Linux/macOS без автооновлення. На macOS перший запуск непідписаного бінарника —
@@ -102,8 +102,8 @@ chmod +x TwitchDropFarm-linux-x86_64 && ./TwitchDropFarm-linux-x86_64
 chmod +x TwitchDropFarm-macos && ./TwitchDropFarm-macos
 ```
 
-При першому запуску програма відкриє сторінку Twitch із кодом підтвердження.
-Після входу токен зберігається й більше не питається.
+При першому запуску програма відкриє вікно браузера зі сторінкою входу Twitch.
+Увійдіть там як звичайно — вікно закриється само. Після входу токен зберігається й більше не питається.
 
 ### Аргументи
 
@@ -236,7 +236,7 @@ core/model      кампанії та дропи
 core/channels   канали й доставка перегляду
 core/pubsub     підписки
 core/miner      тільки логіка рішень
-auth/           вхід: device flow і керування браузером через CDP
+auth/           вхід у Twitch через вікно браузера
 gui/            вікно і трей
 notify/         Telegram
 ```
@@ -251,7 +251,7 @@ GraphQL, спосіб HLS-перегляду, назви топіків), `confi
 
 ## Обмеження
 
-- Автозапуск з GUI — лише Windows. Linux/macOS: GUI+трей з бінарника v1.5;
+- Автозапуск з GUI — лише Windows. Linux/macOS: GUI+трей з бінарника v1.5.1;
   автозапуск вручну — [docs/autostart-linux-macos.md](docs/autostart-linux-macos.md);
   автооновлення немає.
 - Snap Chromium на Linux часто не стартує з нашим `--user-data-dir`. Краще
@@ -280,4 +280,4 @@ env\Scripts\python.exe tools\build_installer.py
 ```
 
 Якщо компілятор розміщено нестандартно, передайте `--iscc <шлях до ISCC.exe>`.
-Установник з’явиться в `dist\TwitchDropFarm-Setup-1.5.exe`; дані користувача до нього не входять.
+Установник з’явиться в `dist\TwitchDropFarm-Setup-1.5.1.exe`; дані користувача до нього не входять.
