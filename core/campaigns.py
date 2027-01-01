@@ -191,8 +191,17 @@ def check_links(
     campaigns: Sequence[Any],
     events: EventBus | Any,
     told: set[str],
+    linked_games: set[str] | None = None,
 ) -> None:
-    """Шукає кампанії, де прогрес є, а прив'язки вже немає."""
+    """Шукає кампанії, де прогрес є, а прив'язки вже немає.
+
+    `linked_games` — ігри, прив'язку яких ми бачили живою. Без цього не
+    відрізнити втрату від «ніколи й не було»: 31.12 ми дивились Marvel Rivals
+    заради значка, якому прив'язка не потрібна. Twitch попутно рахував хвилини
+    і предметам гри, а людина, в якої цієї гри немає, дістала критичну тривогу.
+    """
+    seen = linked_games if linked_games is not None else set()
+    seen.update(c.game.name for c in campaigns if c.linked)
     # Повторне попередження потрібне лише після підтвердженого відновлення.
     # Відсутність кампанії в одному неповному інвентарі не означає відновлення.
     told.difference_update(c.id for c in campaigns if c.linked or c.over)
@@ -200,7 +209,7 @@ def check_links(
         c for c in campaigns
         if not c.linked and not c.over and not getattr(c, "only_cosmetics", False)
         and any(d.minutes > 0 for d in c.all_drops)
-        and c.id not in told
+        and c.id not in told and c.game.name in seen
     ]
     if not lost:
         return
@@ -333,6 +342,7 @@ class CampaignTracker:
                  account_id: Callable[[], int] = lambda: 0) -> None:
         self.risk_reported: set[str] = risk_reported if risk_reported is not None else set()
         self.link_told: set[str] = set()
+        self.linked_games: set[str] = set()
         self.loss_told: set[str] = loss_told if loss_told is not None else set()
         self.hint_told: set[str] = set()
         self._link_state_dir = link_state_dir
@@ -347,17 +357,25 @@ class CampaignTracker:
         path = self._link_state_dir / f"link-alerts-{account}.json"
         if account == self._link_account:
             return path
+        told: list[str] = []
+        games: list[str] = []
         try:
             body = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(body, list) or any(not isinstance(item, str) for item in body):
-                raise ValueError("Expected campaign IDs")
+            # До 1.5.1 включно тут лежав голий список кампаній.
+            marks = {"told": body, "games": []} if isinstance(body, list) else body
+            told, games = marks["told"], marks["games"]
+            if not all(isinstance(part, list) and all(isinstance(item, str) for item in part)
+                       for part in (told, games)):
+                raise ValueError("Expected lists of strings")
         except FileNotFoundError:
-            body = []
-        except (OSError, ValueError, UnicodeError) as exc:
+            pass
+        except (OSError, ValueError, KeyError, TypeError) as exc:
             log.warning("Позначки попереджень про прив’язку не прочитано: %s", exc)
-            body = []
+            told, games = [], []
         self.link_told.clear()
-        self.link_told.update(body)
+        self.link_told.update(told)
+        self.linked_games.clear()
+        self.linked_games.update(games)
         self._link_account = account
         self._link_dirty = False
         return path
@@ -366,7 +384,9 @@ class CampaignTracker:
         temporary = path.with_suffix(".tmp")
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            temporary.write_text(json.dumps(sorted(self.link_told)), encoding="utf-8")
+            temporary.write_text(json.dumps({
+                "told": sorted(self.link_told), "games": sorted(self.linked_games),
+            }, ensure_ascii=False), encoding="utf-8")
             temporary.replace(path)
             return True
         except OSError as exc:
@@ -395,9 +415,10 @@ class CampaignTracker:
 
     def check_links(self, campaigns: Sequence[Any], events: EventBus | Any) -> None:
         path = self._load_link_marks()
-        before = set(self.link_told)
-        check_links(campaigns, events, self.link_told)
-        if path is not None and (self.link_told != before or self._link_dirty):
+        before = set(self.link_told), set(self.linked_games)
+        check_links(campaigns, events, self.link_told, self.linked_games)
+        changed = before != (self.link_told, self.linked_games)
+        if path is not None and (changed or self._link_dirty):
             self._link_dirty = not self._save_link_marks(path)
 
     def check_losses(self, campaigns: Sequence[Any], history: History | Any,

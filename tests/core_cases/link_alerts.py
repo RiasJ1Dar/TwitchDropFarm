@@ -24,6 +24,12 @@ def link_alerts_checks() -> None:
             return CampaignTracker(link_state_dir=root, account_id=lambda: account[0])
         first = tracker()
         first.check_links([campaign], events)
+        check("Прив’язка: якої ніколи не було, не можна втратити", not emitted)
+        campaign.linked = True
+        first.check_links([campaign], events)
+        campaign.linked = False
+        first = tracker()
+        first.check_links([campaign], events)
         check("Прив’язка: перша втрата дає попередження",
               len(emitted) == 1 and isinstance(emitted[0], AccountLinkLost))
         first.check_links([campaign], events)
@@ -44,6 +50,11 @@ def link_alerts_checks() -> None:
         third.check_links([campaign], events)
         check("Прив’язка: нова втрата теж лише один раз", len(emitted) == 2)
         account[0] = 456
+        third.check_links([campaign], events)
+        check("Прив’язка: чужа прив'язка за свою не рахується", len(emitted) == 2)
+        campaign.linked = True
+        third.check_links([campaign], events)
+        campaign.linked = False
         third.check_links([campaign], events)
         check("Прив’язка: інший акаунт має власні попередження", len(emitted) == 3)
         account[0] = 123
@@ -69,3 +80,13 @@ def link_alerts_checks() -> None:
         before = len(emitted)
         tracker().check_links([campaign], events)
         check("Прив’язка: після повторного запису рестарт мовчить", len(emitted) == before)
+        marks = root / "link-alerts-123.json"
+        marks.write_text('["hunt"]', encoding="utf-8")
+        old = tracker()
+        old.check_links([campaign], events)
+        check("Прив’язка: файл старих версій читається",
+              old.link_told == {"hunt"} and len(emitted) == before)
+        marks.write_text('{"told": 5}', encoding="utf-8")
+        with patch("core.campaigns.log.warning") as warning:
+            tracker().check_links([campaign], events)
+        check("Прив’язка: зіпсований файл не мовчить", warning.called)
