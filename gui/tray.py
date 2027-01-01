@@ -176,7 +176,7 @@ class Tray:
             self.set_state("error")
             self.notify(event.message, t("tray_error"))
         elif isinstance(event, LoginRequired):
-            self.notify(t("tray_login_body", code=event.user_code), t("tray_login"))
+            self.notify(t("tray_login_body"), t("tray_login"))
 
     def set_state(self, state: str) -> None:
         # WatchingChanged приходить часто, а перемальовування іконки безглузде,

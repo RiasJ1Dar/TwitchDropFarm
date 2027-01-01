@@ -65,6 +65,7 @@ GROUPS = {
         "window_logic_checks",
     ],
     "events": ["routing_checks"],
+    "login": ["login_checks", "login_command_checks", "settings_by_hand_checks"],
 }
 
 

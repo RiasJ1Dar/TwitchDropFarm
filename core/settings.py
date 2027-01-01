@@ -12,6 +12,7 @@ from core.toolbox import load_json, register_enum, save_json
 
 if TYPE_CHECKING:
     from argparse import Namespace
+    from pathlib import Path
 
 register_enum(FarmMode)
 
@@ -172,10 +173,15 @@ DEFAULTS: ConfigShape = {
 class Settings:
     """Доступ до налаштувань як до атрибутів, зі збереженням на диск."""
 
-    _INTERNAL = frozenset({"_stored", "_args", "_dirty"})
+    _INTERNAL = frozenset({"_stored", "_args", "_dirty", "_broken"})
 
     def __init__(self, args: Namespace | None = None):
-        object.__setattr__(self, "_stored", load_json(CONFIG_FILE, DEFAULTS))
+        broken: list[Path] = []
+        object.__setattr__(self, "_stored", load_json(
+            CONFIG_FILE, DEFAULTS, path_keys=("browser_path", "log_dir"),
+            on_broken=broken.append,
+        ))
+        object.__setattr__(self, "_broken", broken)
         object.__setattr__(self, "_args", args)
         object.__setattr__(self, "_dirty", False)
 
@@ -198,6 +204,10 @@ class Settings:
         if stored[name] != value:
             stored[name] = value
             object.__setattr__(self, "_dirty", True)
+
+    def take_broken(self) -> Path | None:
+        """Копія зламаного settings.json — один раз, щоб сказати людині."""
+        return self._broken.pop() if self._broken else None
 
     def touch(self) -> None:
         """Позначити зміненим — для вкладених структур на кшталт telegram."""

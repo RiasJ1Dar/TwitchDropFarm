@@ -231,7 +231,7 @@ def tray_checks() -> None:
         WatchUncounted(channel_name="канал", consecutive=2),
         ConnectionLost(reason="таймаут", attempt=1),
         ConnectionRestored(downtime_seconds=1.0, attempts=1),
-        LoginRequired(verification_uri="https://twitch.tv", user_code="КОД"),
+        LoginRequired(),
         MinerError(message="халепа"),
         MinerStopped(reason="користувач"),
     ]

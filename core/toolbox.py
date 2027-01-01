@@ -443,18 +443,59 @@ def _conform(value: Any, template: Any) -> Any:
     }
 
 
-def load_json(path: Path, template: Mapping[str, Any]) -> dict[str, Any]:
-    """Читає файл, віддаючи перевагу `.new` — захист від обриву на записі."""
+def mend_paths(text: str, keys: Iterable[str]) -> str:
+    r"""Подвоює бекслеші у шляхах, які людина вписала руками.
+
+    `"browser_path": "C:\Program Files\…"` — природний запис, але не JSON:
+    через нього не читався весь файл. А `"C:\temp"` читався, тільки замість
+    `\t` у шляху опинялась табуляція. Програма сама пише лише подвоєні, тож
+    одинокий бекслеш означає, що значення вписане як є.
+    """
+    def fix(match: re.Match[str]) -> str:
+        value = match.group(2)
+        if "\\" not in value.replace("\\\\", ""):
+            return match.group(0)
+        return match.group(1) + value.replace("\\", "\\\\") + '"'
+
+    names = "|".join(re.escape(key) for key in keys)
+    return re.sub(rf'("(?:{names})"\s*:\s*")([^"\r\n]*)"', fix, text)
+
+
+def load_json(path: Path, template: Mapping[str, Any], *,
+              path_keys: Iterable[str] = (),
+              on_broken: Callable[[Path], None] | None = None) -> dict[str, Any]:
+    """Читає файл, віддаючи перевагу `.new` — захист від обриву на записі.
+
+    `on_broken` отримує копію нечитного файла. Без копії перше ж збереження
+    затирало його стандартними значеннями разом з усім, що людина налаштувала.
+    """
     for candidate in (path.with_suffix(path.suffix + ".new"), path):
         if not candidate.exists():
             continue
         try:
-            with candidate.open("r", encoding="utf8") as handle:
-                raw = json.load(handle, object_hook=_decode)
-        except (json.JSONDecodeError, OSError):
+            # `utf-8-sig`: Блокнот і PowerShell 5.1 дописують BOM, а з ним
+            # цілком справний файл теж не читався.
+            text = candidate.read_text(encoding="utf-8-sig")
+            if path_keys:
+                text = mend_paths(text, path_keys)
+            raw = json.loads(text, object_hook=_decode)
+        except (ValueError, OSError) as error:
+            log.warning(f"Не прочитано {candidate.name}: {error}")
+            if candidate == path and on_broken is not None:
+                _keep_broken(path, on_broken)
             continue
         return _conform(_prune(raw), dict(template))
     return dict(template)
+
+
+def _keep_broken(path: Path, on_broken: Callable[[Path], None]) -> None:
+    copy = path.with_suffix(path.suffix + ".broken")
+    try:
+        copy.write_bytes(path.read_bytes())
+    except OSError as error:
+        log.error(f"Не вдалося зберегти копію {path.name}: {error}")
+        return
+    on_broken(copy)
 
 
 def save_json(path: Path, payload: Mapping[str, Any]) -> None:

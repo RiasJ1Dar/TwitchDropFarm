@@ -26,8 +26,7 @@ log = logging.getLogger("TwitchDrops")
 GQL_ENDPOINT = "https://gql.twitch.tv/gql"
 PUBSUB_ENDPOINT = "wss://pubsub-edge.twitch.tv/v1"
 TWITCH_HOME = "https://www.twitch.tv"
-OAUTH_DEVICE = "https://id.twitch.tv/oauth2/device"
-OAUTH_TOKEN = "https://id.twitch.tv/oauth2/token"
+OAUTH_AUTHORIZE = "https://id.twitch.tv/oauth2/authorize"
 OAUTH_VALIDATE = "https://id.twitch.tv/oauth2/validate"
 TELEGRAM_ENDPOINT = "https://api.telegram.org/bot{token}/{method}"
 

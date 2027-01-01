@@ -384,9 +384,7 @@ def run_smoke_tests() -> int:
             WindowVisibility: WindowVisibility(visible=False),
             StatusChanged: StatusChanged(text="Тестовий стан майнера"),
             LogLine: LogLine(text="Тестове повідомлення в журнал"),
-            LoginRequired: LoginRequired(
-                verification_uri="https://twitch.tv/activate", user_code="TEST-1234"
-            ),
+            LoginRequired: LoginRequired(),
             LoggedIn: LoggedIn(user_id=987654321),
             WatchingChanged: WatchingChanged(channel=ch_snap),
             DropProgress: DropProgress(

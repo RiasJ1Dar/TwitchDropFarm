@@ -59,6 +59,7 @@ from core.events import (
     EventBus,
     InventoryUpdated,
     LoggedIn,
+    LoginRequired,
     MinerError,
     MinerStopped,
     ProtocolStale,
@@ -1226,27 +1227,32 @@ class Miner:
     # ================================================================ вхід
 
     async def _sign_in(self) -> str:
-        from auth.flow import device_login_with_browser
-        return await device_login_with_browser(self)
+        from auth.flow import browser_login
+        return await browser_login(
+            client_id=self.api.client.client_id,
+            browser_path=self.settings.browser_path,
+            say=self.say,
+            announce=self._ask_to_login,
+            poll=self._login_commands,
+        )
 
-    # сумісність із модулем входу, який писався для першої версії
-    @property
-    def _client_type(self):
-        class _Shim:
-            CLIENT_ID = protocol.ANDROID.client_id
-            CLIENT_URL = protocol.TWITCH_HOME
-            USER_AGENT = self.api.user_agent
-        return _Shim()
+    def _ask_to_login(self) -> None:
+        self.events.status(t("tray_login"))
+        self.events.emit(LoginRequired())
 
-    @property
-    def _auth_state(self):
-        return self.identity
+    def _login_commands(self) -> bool:
+        """Команди, що прийшли під час входу. True — людина просить ще раз.
 
-    def print(self, text: str) -> None:
-        self.say(text)
-
-    def request(self, method: str, url: Any, **kwargs: Any):
-        return self.api.request(method, str(url), **kwargs)
+        Головний цикл на вході ще не крутиться, тож без цього «Вимкнути» і
+        «Перечитати інвентар» лежали б у черзі, доки людина не увійде.
+        """
+        pending = self.control.drain_pending()
+        for command in pending:
+            self._apply(command)
+        if self.stopping:
+            raise Quit()
+        return any(command.type in (CommandType.RELOAD, CommandType.RESUME)
+                   for command in pending)
 
     # ================================================================ команди
 
@@ -1348,6 +1354,8 @@ class Miner:
         про це подією, а не з тиші.
         """
         pause = RESTART_PAUSE.total_seconds()
+        if (broken := self.settings.take_broken()) is not None:
+            self.say(t("settings_broken", path=broken))
         while True:
             try:
                 await self._cycle()
@@ -1377,6 +1385,9 @@ class Miner:
                     return
 
     async def _cycle(self) -> None:
+        # До входу, а не після: коли вхід зламано, виправлення приходить саме
+        # оновленням, і людина має про нього дізнатись.
+        self._tasks.launch(self._check_updates())
         await self.identity.ensure()
         self.events.emit(LoggedIn(user_id=self.identity.user_id))
         await self.topics.start()
@@ -1384,8 +1395,6 @@ class Miner:
         self.watch_session.start()
         self._tasks.launch(self._schedule_loop())
         self._tasks.launch(self._idle_upkeep())
-
-        self._tasks.launch(self._check_updates())
 
         user = self.identity.user_id
         self.topics.subscribe([

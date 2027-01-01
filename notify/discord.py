@@ -180,8 +180,7 @@ class DiscordHook:
 
     @POST.on(LoginRequired)
     def _post_login(self, event: LoginRequired) -> str:
-        return _to_markdown(t("tg_login", code=event.user_code,
-                              uri=str(event.verification_uri)))
+        return _to_markdown(t("tg_login"))
 
     @POST.on(TwinPaused)
     def _post_twin_paused(self, event: TwinPaused) -> str:

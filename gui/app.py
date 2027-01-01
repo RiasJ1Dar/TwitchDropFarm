@@ -808,7 +808,7 @@ class GUI(
 
     @SHOW.on(LoginRequired)
     def _show_login(self, event: LoginRequired) -> None:
-        self._append_log(t("login_needed", code=event.user_code), "warn")
+        self._append_log(t("login_needed"), "warn")
 
     @SHOW.on(LoggedIn)
     def _show_logged_in(self, event: LoggedIn) -> None:

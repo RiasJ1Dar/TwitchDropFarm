@@ -86,8 +86,7 @@ async def main() -> int:
     # ---------------------------------------------------------------- події
     print("\n[1] Події → повідомлення")
     cases = [
-        ("вхід потрібен", LoginRequired(verification_uri="https://twitch.tv/activate",
-                                        user_code="ABCD1234"), "ABCD1234"),
+        ("вхід потрібен", LoginRequired(), "Twitch"),
         ("дроп отримано", DropClaimed(drop_name="Скін", game="EVE Online",
                                       rewards="Cyber Knight SKIN"), "Cyber Knight SKIN"),
         ("кампанію завершено", CampaignFinished(campaign_name="Foundation Day",

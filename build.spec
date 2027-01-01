@@ -27,9 +27,7 @@ _HIDDEN = [
     "gui.tray",
     "notify.telegram",
     "auth.flow",
-    "auth.cdp",
     "auth.browser",
-    "auth.device",
 ]
 if sys.platform == "win32":
     _HIDDEN.append("pystray._win32")

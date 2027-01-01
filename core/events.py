@@ -13,10 +13,7 @@ from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from yarl import URL
+from typing import Any
 
 logger = logging.getLogger("TwitchDrops")
 
@@ -46,9 +43,7 @@ class LogLine(Event):
 
 @dataclass(frozen=True)
 class LoginRequired(Event):
-    """Потрібна участь людини: відкрити браузер і підтвердити код."""
-    verification_uri: URL | str
-    user_code: str
+    """Потрібна участь людини: увійти в Twitch у вікні, яке відкрила програма."""
 
 
 @dataclass(frozen=True)

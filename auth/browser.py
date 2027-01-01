@@ -1,11 +1,14 @@
-"""Запуск системного браузера з відкритим CDP-портом.
+"""Вікно входу у встановленому браузері користувача (Edge, потім Chrome).
 
-Використовуємо той браузер, який у користувача вже встановлений (Edge, потім Chrome).
 Нічого не завантажуємо — це прямо випливає з вимоги «без додаткових рантаймів».
+У саму сторінку програма не втручається: не виконує в ній коду, не заповнює полів
+і не тисне кнопок. Усе, що їй треба, — адреси відкритих вкладок, а їх браузер
+віддає звичайним HTTP на локальному порту.
 """
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
 import shutil
@@ -16,10 +19,10 @@ from pathlib import Path
 
 import aiohttp
 
-from auth.cdp import CDPSession
 from core.config import BROWSER_LOCATIONS as BROWSER_CANDIDATES
 from core.config import BROWSER_PROFILE
 from core.exceptions import BrowserException
+from core.i18n import t
 
 logger = logging.getLogger("TwitchDrops")
 
@@ -40,7 +43,7 @@ def find_browser(preferred: str = "") -> Path:
         path = Path(preferred)
         if path.is_file():
             return path
-        raise BrowserException(f"Вказаний браузер не знайдено: {preferred}")
+        raise BrowserException(t("login_bad_path", path=preferred))
 
     snap_hit: Path | None = None
 
@@ -73,15 +76,8 @@ def find_browser(preferred: str = "") -> Path:
             if chosen is not None:
                 return chosen
     if snap_hit is not None:
-        raise BrowserException(
-            "Знайдено лише snap Chromium — він ламається на --user-data-dir "
-            "поза своїм confinement. Постав Chrome / не-snap Chromium або "
-            "вкажи browser_path у settings.json."
-        )
-    raise BrowserException(
-        "Не знайдено Edge, Chrome чи Chromium. Вкажи шлях до браузера в "
-        "налаштуваннях (browser_path у settings.json)."
-    )
+        raise BrowserException(t("login_snap"))
+    raise BrowserException(t("login_no_browser"))
 
 
 def _free_port() -> int:
@@ -91,29 +87,28 @@ def _free_port() -> int:
         return sock.getsockname()[1]
 
 
-class Browser:
-    """Керований екземпляр браузера з увімкненим CDP.
+class LoginWindow:
+    """Окреме вікно браузера з власним профілем програми.
 
-    Профіль зберігається між запусками — це те, завдяки чому повторна авторизація
+    Профіль зберігається між запусками — це те, завдяки чому повторний вхід
     не потребує повторного введення пароля.
     """
 
-    def __init__(self, executable: Path, *, headless: bool = False):
+    # стільки опитувань поспіль без відповіді означає, що вікна вже немає
+    SILENT_LIMIT = 10
+
+    def __init__(self, executable: Path):
         self._executable = executable
-        self._headless = headless
         self._port = _free_port()
         self._process: subprocess.Popen[bytes] | None = None
         self._http: aiohttp.ClientSession | None = None
-        self.page: CDPSession | None = None
+        self._silent = 0
 
-    async def __aenter__(self) -> Browser:
-        await self.start()
-        return self
+    @property
+    def _base(self) -> str:
+        return f"http://127.0.0.1:{self._port}"
 
-    async def __aexit__(self, *_exc: object) -> None:
-        await self.stop()
-
-    async def start(self) -> None:
+    async def open(self, url: str) -> None:
         BROWSER_PROFILE.mkdir(parents=True, exist_ok=True)
         args = [
             str(self._executable),
@@ -121,56 +116,89 @@ class Browser:
             f"--user-data-dir={BROWSER_PROFILE}",
             "--no-first-run",
             "--no-default-browser-check",
-            "--disable-features=Translate,AutomationControlled",
-            "--disable-popup-blocking",
-            "about:blank",
+            # Edge сам входить у новий профіль обліковим записом Windows і
+            # починає тягти туди паролі й журнал. Для входу в Twitch це зайве.
+            "--disable-sync",
+            "--disable-features=Translate,msImplicitSignin",
+            "--new-window",
+            url,
         ]
-        if self._headless:
-            args.insert(1, "--headless=new")
-        logger.info(f"Запускаю браузер: {self._executable.name} (порт {self._port})")
-        self._process = subprocess.Popen(
-            args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-        )
-        self._http = aiohttp.ClientSession()
-        page_ws = await self._wait_for_page_target()
-        ws = await self._http.ws_connect(page_ws, max_msg_size=0)
-        self.page = CDPSession(self._http, ws)
-        await self.page.enable_domains()
+        logger.info(f"Відкриваю вікно входу: {self._executable.name}")
+        try:
+            self._process = subprocess.Popen(
+                args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+        except OSError as error:
+            raise BrowserException(t("login_browser_failed", error=error)) from error
+        self._http = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5))
+        await self._wait_open()
 
-    async def _wait_for_page_target(self, timeout: float = 30.0) -> str:
-        """Чекає, поки браузер підніме debug-endpoint, і повертає URL вкладки."""
-        assert self._http is not None
-        base = f"http://127.0.0.1:{self._port}"
+    async def _wait_open(self, timeout: float = 30.0) -> None:
         deadline = asyncio.get_running_loop().time() + timeout
         while asyncio.get_running_loop().time() < deadline:
+            if await self._pages():
+                return
             if self._process is not None and self._process.poll() is not None:
-                raise BrowserException(
-                    f"Браузер завершився одразу (код {self._process.returncode}). "
-                    "Найімовірніша причина — той самий профіль уже відкритий в іншому вікні."
-                )
-            try:
-                async with self._http.get(f"{base}/json/list") as response:
-                    targets = await response.json()
-                for target in targets:
-                    if target.get("type") == "page" and target.get("webSocketDebuggerUrl"):
-                        return target["webSocketDebuggerUrl"]
-            except (aiohttp.ClientError, OSError):
-                pass
+                # Той самий профіль уже відкритий: новий процес віддає адресу
+                # старому вікну й завершується, а порту, який ми чекаємо, немає.
+                raise BrowserException(t("login_window_busy"))
             await asyncio.sleep(0.2)
-        raise BrowserException("Браузер не відкрив debug-порт вчасно")
+        raise BrowserException(t("login_browser_failed", error="timeout"))
 
-    async def stop(self) -> None:
-        if self.page is not None:
-            await self.page.close()
-            self.page = None
+    async def _pages(self) -> list[str] | None:
+        """Адреси вкладок; None — браузер не відповів."""
+        assert self._http is not None
+        try:
+            async with self._http.get(f"{self._base}/json/list") as response:
+                targets = await response.json(content_type=None)
+        except (aiohttp.ClientError, OSError, asyncio.TimeoutError, ValueError):
+            return None
+        return [str(target.get("url", "")) for target in targets
+                if target.get("type") == "page"]
+
+    async def addresses(self) -> list[str] | None:
+        """Адреси вкладок. None — вікно закрили."""
+        pages = await self._pages()
+        if pages is not None:
+            self._silent = 0
+            return pages or None
+        self._silent += 1
+        gone = self._process is None or self._process.poll() is not None
+        return None if gone or self._silent >= self.SILENT_LIMIT else []
+
+    async def open_tab(self, url: str) -> None:
+        assert self._http is not None
+        try:
+            async with self._http.put(f"{self._base}/json/new?{url}") as response:
+                await response.read()
+        except (aiohttp.ClientError, OSError, asyncio.TimeoutError) as error:
+            logger.warning(f"Не вдалося відкрити вкладку входу: {type(error).__name__}")
+
+    async def close(self) -> None:
+        """Закриває вікно. Спершу проханням: убитий браузер не встигає записати
+        cookie, і наступного разу Twitch знову питав би пароль."""
         if self._http is not None:
+            await self._ask_to_close(self._http)
             await self._http.close()
             self._http = None
-        if self._process is not None:
-            with suppress(Exception):
-                self._process.terminate()
-                try:
-                    self._process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    self._process.kill()
-            self._process = None
+        process, self._process = self._process, None
+        if process is None:
+            return
+        for _ in range(50):
+            if process.poll() is not None:
+                return
+            await asyncio.sleep(0.1)
+        logger.warning("Браузер не закрився на прохання, зупиняю")
+        with suppress(OSError):
+            process.kill()
+
+    async def _ask_to_close(self, http: aiohttp.ClientSession) -> None:
+        try:
+            async with http.get(f"{self._base}/json/version") as response:
+                about = await response.json(content_type=None)
+            async with http.ws_connect(about["webSocketDebuggerUrl"]) as socket_:
+                await socket_.send_str(json.dumps({"id": 1, "method": "Browser.close"}))
+                await socket_.receive(timeout=5)
+        except (aiohttp.ClientError, OSError, asyncio.TimeoutError, ValueError, KeyError):
+            # вікно вже закрите людиною — просити нікого
+            logger.debug("Браузер уже не відповідає")

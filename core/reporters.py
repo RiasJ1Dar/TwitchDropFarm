@@ -173,8 +173,7 @@ def _say_status(event: StatusChanged) -> None:
 
 @TO_CONSOLE.on(LoginRequired)
 def _say_login(event: LoginRequired) -> None:
-    print(f"\n>>> Потрібна авторизація. Код: {event.user_code}")
-    print(f">>> Сторінка: {event.verification_uri}\n")
+    print("\n>>> Потрібна авторизація: увійдіть у Twitch у вікні браузера.\n")
 
 
 @TO_CONSOLE.on(LoggedIn)

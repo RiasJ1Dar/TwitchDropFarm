@@ -516,8 +516,7 @@ class TelegramNotifier:
 
     @SAY.on(LoginRequired, group="critical")
     def _say_login(self, event: LoginRequired) -> str:
-        return t("tg_login", code=html.escape(event.user_code),
-                 uri=html.escape(str(event.verification_uri)))
+        return t("tg_login")
 
     @SAY.on(ProgressStalled, group="critical")
     def _say_stalled(self, event: ProgressStalled) -> str:
